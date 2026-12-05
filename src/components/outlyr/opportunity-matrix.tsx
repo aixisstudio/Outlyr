@@ -50,7 +50,7 @@ export function OpportunityMatrix({
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_240px]">
+      <div className="opportunity-grid mt-4">
         <div className="relative h-80 min-w-0 w-full overflow-hidden rounded-2xl border border-white/8 bg-black/18">
           <div className="absolute inset-y-0 left-[65%] w-px bg-white/10" />
           <div className="absolute inset-x-0 top-[42%] h-px bg-white/10" />

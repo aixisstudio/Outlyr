@@ -116,7 +116,7 @@ export function VideoDetailSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetPopup side="right" className="sm:max-w-2xl">
+      <SheetPopup side="right" className="detail-sheet">
         <SheetHeader>
           <div className="flex items-center gap-2 pr-8">
             <ScoreBadge score={video.metrics.outlyrScore} />
@@ -134,7 +134,7 @@ export function VideoDetailSheet({
         <SheetPanel className="space-y-7">
           <VideoThumbnail video={video} priority />
 
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="detail-metrics-grid">
             <DetailMetric label={t("Multiplier")} value={multiplier(video.metrics.multiplier)} detail={t("vs channel median")} />
             <DetailMetric label={t("Views")} value={compactNumber(video.views)} detail={duration(video.durationSeconds)} />
             <DetailMetric label={t("Velocity")} value={compactNumber(Math.round(video.metrics.viewsPerHour))} detail={t("views per hour")} />
@@ -155,7 +155,7 @@ export function VideoDetailSheet({
             <ScoreBreakdown video={video} />
           </section>
 
-          <section className="grid gap-3 rounded-2xl border border-white/8 bg-white/[0.03] p-4 sm:grid-cols-3">
+          <section className="baseline-grid rounded-2xl border border-white/8 bg-white/[0.03] p-4">
             <div>
               <div className="flex items-center gap-2 text-micro text-muted-foreground"><ShieldCheck className="size-3.5" /> {t("baseline")}</div>
               <p className="mt-2 font-mono font-semibold">{compactNumber(video.baseline.medianViews)}</p>

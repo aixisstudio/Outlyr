@@ -95,7 +95,7 @@ export function ApiKeySetup({
 
   return (
     <div>
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
+      <form className="key-setup-form mt-4" onSubmit={(event) => { event.preventDefault(); void validateKey(); }}>
         <Input
           type="password"
           value={apiKey}
@@ -105,13 +105,13 @@ export function ApiKeySetup({
           autoComplete="off"
           className="min-w-0 flex-1"
         />
-        <div className="flex gap-2">
-          <Button variant="secondary" onClick={() => void validateKey()} loading={validating} disabled={!apiKey.trim()}>
+        <div className="key-setup-actions">
+          <Button type="submit" variant="secondary" loading={validating} disabled={!apiKey.trim()}>
             {t("Validate")}
           </Button>
-          <Button variant="outline" onClick={onApply} loading={applying}>{t("Apply")}</Button>
+          <Button type="button" variant="outline" onClick={onApply} loading={applying}>{t("Apply")}</Button>
         </div>
-      </div>
+      </form>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {serverConfigured === null ? (

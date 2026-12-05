@@ -231,7 +231,7 @@ export function OutlyrApp() {
     <div className="outlyr-shell-bg min-h-screen">
       <div className="outlyr-grid pointer-events-none fixed inset-x-0 top-0 h-96" />
       <header className="sticky top-0 z-40 border-b border-white/8 bg-background/78 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-4 sm:px-6">
+        <div className="fluid-header-inner flex h-16 items-center justify-between">
           <Link href="/" aria-label={t("Outlyr home")}><OutlyrLogo /></Link>
           <nav className="flex items-center gap-2">
             <Badge variant={mode === "live" ? "success" : "warning"} className="hidden sm:inline-flex">
@@ -252,23 +252,23 @@ export function OutlyrApp() {
         </div>
       </header>
 
-      <main className="relative mx-auto max-w-[1600px] px-4 pb-16 pt-6 sm:px-6">
+      <main className="fluid-main relative">
         <section className="mb-6 overflow-hidden rounded-3xl border bg-card/78 panel-line">
-          <div className="grid gap-6 p-5 lg:grid-cols-[1fr_360px] lg:p-7">
+          <div className="hero-grid">
             <div>
               <div className="mb-4 flex flex-wrap items-center gap-2">
                 <Badge variant="secondary" className="border border-primary/20 bg-primary/10 text-primary">{t("channel relative research")}</Badge>
                 <Badge variant="outline">{t("Shorts + long form")}</Badge>
                 <Badge variant="outline">{t("confidence aware")}</Badge>
               </div>
-              <h1 className="max-w-4xl font-heading text-4xl font-bold tracking-[-0.04em] sm:text-5xl">
+              <h1 className="hero-title font-heading font-bold tracking-[-0.04em]">
                 {t("Find videos that beat their channel, not just videos that look big.")}
               </h1>
-              <p className="mt-4 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+              <p className="mt-4 max-w-3xl text-sm leading-6 text-muted-foreground sm:text-base">
                 {t("Outlyr ranks public YouTube videos by relative lift, momentum, engagement and statistical evidence so you can copy the mechanism behind a breakout, never the video itself.")}
               </p>
-              <form onSubmit={submitSearch} className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <div className="relative flex-1">
+              <form onSubmit={submitSearch} className="search-form mt-6">
+                <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     value={queryInput}
@@ -320,7 +320,7 @@ export function OutlyrApp() {
                 onApply={() => void runSearch(filters)}
                 applying={loading}
               />
-              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div className="mini-stat-grid mt-4 text-center">
                 <div className="rounded-xl bg-white/[0.035] p-3"><p className="font-mono text-lg font-semibold">{response?.meta.scannedVideos ?? 0}</p><p className="text-micro mt-1 text-muted-foreground">{t("scanned")}</p></div>
                 <div className="rounded-xl bg-white/[0.035] p-3"><p className="font-mono text-lg font-semibold">{response?.meta.exactBaselines ?? 0}</p><p className="text-micro mt-1 text-muted-foreground">{t("exact")}</p></div>
                 <div className="rounded-xl bg-white/[0.035] p-3"><p className="font-mono text-lg font-semibold">{response?.meta.quota.estimatedUnits ?? 0}</p><p className="text-micro mt-1 text-muted-foreground">{t("quota est.")}</p></div>
@@ -342,14 +342,14 @@ export function OutlyrApp() {
           <div className="mb-5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-red-200">{error}. {t("Demo data remains available if you remove the key.")}</div>
         )}
 
-        <section className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="auto-fit-grid metric-grid mb-6">
           <MetricCard label={t("Outliers in view")} value={compactNumber(summary.count)} detail={t("after every active filter")} icon={Flame} tone="signal" />
           <MetricCard label={t("Median lift")} value={multiplier(summary.medianMultiplier)} detail={t("channel baseline multiple")} icon={ChartNoAxesColumn} />
           <MetricCard label={t("Peak velocity")} value={`${compactNumber(Math.round(summary.topVelocity))}/h`} detail={t("fastest current result")} icon={Zap} tone="mint" />
           <MetricCard label={t("Mean confidence")} value={`${Math.round(summary.meanConfidence)}%`} detail={t("baseline evidence quality")} icon={ShieldCheck} />
         </section>
 
-        <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <div className="outlyr-dashboard-grid">
           <div className="hidden lg:block">
             <FilterPanel filters={filters} onChange={updateFilters} resultCount={videos.length} />
           </div>
@@ -359,7 +359,7 @@ export function OutlyrApp() {
           </details>
 
           <section className="min-w-0 space-y-6">
-            <div className="panel-line flex flex-col gap-4 rounded-2xl border bg-card/82 p-4 xl:flex-row xl:items-center xl:justify-between">
+            <div className="panel-line board-header rounded-2xl border bg-card/82">
               <div>
                 <h2 className="font-heading text-xl font-bold">{t("Breakout board")}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -367,12 +367,12 @@ export function OutlyrApp() {
                   {response?.meta.cacheHit ? ` · ${t("cache hit")}` : ""}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="board-controls">
                 <Button variant={savedOnly ? "secondary" : "outline"} size="sm" onClick={() => setSavedOnly((value) => !value)}>
                   <Bookmark /> {savedOnly ? t("Saved only") : t("Saved {count}", { count: watchlist.length })}
                 </Button>
                 <Select value={filters.sort} onValueChange={(value) => updateFilters({ sort: value as SearchFilters["sort"] })}>
-                  <SelectTrigger className="w-40" aria-label={t("Sort results")}><SelectValue>{sortLabel(filters.sort, t)}</SelectValue></SelectTrigger>
+                  <SelectTrigger className="fluid-select-trigger" aria-label={t("Sort results")}><SelectValue>{sortLabel(filters.sort, t)}</SelectValue></SelectTrigger>
                   <SelectPopup>
                     {(["outlyrScore", "multiplier", "viewsPerHour", "engagementRate", "views", "publishedAt", "confidence"] as const).map((value) => (
                       <SelectItem key={value} value={value}>{sortLabel(value, t)}</SelectItem>
@@ -391,20 +391,20 @@ export function OutlyrApp() {
             </div>
 
             {loading ? (
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="auto-fit-grid video-results-grid">
                 {Array.from({ length: 6 }, (_, index) => (
                   <div key={index} className="rounded-2xl border bg-card/82 p-3">
                     <Skeleton className="aspect-video w-full rounded-xl" />
                     <Skeleton className="mt-4 h-5 w-11/12" />
                     <Skeleton className="mt-2 h-4 w-2/3" />
-                    <div className="mt-4 grid grid-cols-4 gap-2"><Skeleton className="h-12" /><Skeleton className="h-12" /><Skeleton className="h-12" /><Skeleton className="h-12" /></div>
+                    <div className="video-card-metrics mt-4"><Skeleton className="h-12" /><Skeleton className="h-12" /><Skeleton className="h-12" /><Skeleton className="h-12" /></div>
                   </div>
                 ))}
               </div>
             ) : videos.length === 0 ? (
               <EmptyState onReset={() => updateFilters({ ...DEFAULT_FILTERS, query: filters.query })} />
             ) : view === "grid" ? (
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="auto-fit-grid video-results-grid">
                 {videos.map((video, index) => (
                   <VideoCard
                     key={video.id}

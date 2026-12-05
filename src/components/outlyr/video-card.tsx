@@ -90,7 +90,7 @@ export function VideoCard({
           <span>{ageLabel(video.metrics.ageDays)}</span>
         </div>
 
-        <div className="mt-4 grid grid-cols-4 gap-2">
+        <div className="video-card-metrics mt-4">
           <Metric icon={Flame} label={t("Multi")} value={multiplier(video.metrics.multiplier)} tone="signal" />
           <Metric icon={Eye} label={t("Views")} value={compactNumber(video.views)} />
           <Metric icon={Clock} label={t("VPH")} value={compactNumber(Math.round(video.metrics.viewsPerHour))} />

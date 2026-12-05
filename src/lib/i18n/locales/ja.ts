@@ -63,7 +63,7 @@ const dictionary: TranslationDictionary = {
   "Duration": "期間",
   "Dutch": "オランダ語",
   "Enable YouTube Data API v3": "YouTube データ API v3 を有効にする",
-  "Engage": "エンゲージ",
+  "Engage": "エン",
   "Engagement": "エンゲージメント",
   "English": "英語",
   "Enter the TELEMETRY_ADMIN_TOKEN configured on the deployment.": "デプロイメントで構成された TELEMETRY_ADMIN_TOKEN を入力します。",

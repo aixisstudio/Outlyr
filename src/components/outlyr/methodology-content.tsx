@@ -19,7 +19,7 @@ export function MethodologyContent() {
     <div className="outlyr-shell-bg min-h-screen">
       <div className="outlyr-grid pointer-events-none fixed inset-x-0 top-0 h-96" />
       <header className="sticky top-0 z-40 border-b border-white/8 bg-background/78 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <div className="fluid-header-inner flex h-16 items-center justify-between">
           <Link href="/" aria-label={t("Outlyr home")}><OutlyrLogo /></Link>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
@@ -30,10 +30,10 @@ export function MethodologyContent() {
         </div>
       </header>
 
-      <main className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <main className="fluid-content relative py-12">
         <section className="max-w-3xl">
           <p className="text-micro text-primary">{t("Methodology")}</p>
-          <h1 className="mt-4 font-heading text-4xl font-bold tracking-[-0.04em] sm:text-6xl">
+          <h1 className="hero-title mt-4 font-heading font-bold tracking-[-0.04em]">
             {t("A transparent scoring model for copyable YouTube evidence.")}
           </h1>
           <p className="mt-5 text-lg leading-8 text-muted-foreground">
@@ -41,7 +41,7 @@ export function MethodologyContent() {
           </p>
         </section>
 
-        <section className="mt-12 grid gap-4 md:grid-cols-2">
+        <section className="auto-fit-grid methodology-card-grid mt-12">
           {principles.map((item) => (
             <article key={item.title} className="panel-line rounded-2xl border bg-card/82 p-6">
               <item.icon className="size-5 text-primary" />
@@ -53,13 +53,13 @@ export function MethodologyContent() {
 
         <section className="panel-line mt-10 rounded-3xl border bg-card/82 p-6 sm:p-8">
           <h2 className="font-heading text-2xl font-bold">{t("The score")}</h2>
-          <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
+          <div className="methodology-score-grid mt-6">
             <div className="space-y-5">
               <div className="rounded-2xl border border-primary/20 bg-primary/8 p-5 font-mono text-sm leading-7 text-primary">
                 multiplier = video views ÷ channel median views<br />
                 Outlyr score = 45% lift + 20% momentum + 15% engagement + 10% recency + 10% audience leverage
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="auto-fit-grid methodology-card-grid">
                 {[
                   ["Exact baseline", "Recent uploads are segmented by format. Shorts are compared with Shorts and long videos with long videos. When enough examples exist, durations within half to double the target length are preferred."],
                   ["Proxy baseline", "When a channel cannot be sampled deeply, expected reach is estimated from subscriber count and format. It is capped at lower confidence and labeled in the interface."],

@@ -86,7 +86,7 @@ export function TelemetryDashboard() {
   return (
     <main className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-white/8 bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <div className="fluid-header-inner flex h-16 items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
             <ArrowLeft className="size-4" /> {t("Back to scanner")}
           </Link>
@@ -99,7 +99,7 @@ export function TelemetryDashboard() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div className="fluid-content py-8">
         <div className="max-w-3xl">
           <Badge variant="secondary">{t("Private product analytics")}</Badge>
           <h1 className="mt-4 font-heading text-4xl font-black tracking-tight sm:text-5xl">{t("Telemetry command center")}</h1>
@@ -121,14 +121,14 @@ export function TelemetryDashboard() {
           <section className="mt-8 rounded-2xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive">{error}</section>
         ) : summary ? (
           <>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="auto-fit-grid metric-grid mt-8">
               <MetricCard label={t("Total visitors")} value={summary.totalVisitors} hint={t("Unique browser profiles counted since collection started.")} icon={<Users className="size-5" />} />
               <MetricCard label={t("Visitors today")} value={summary.todayVisitors} hint={t("Unique browser profiles active during the current UTC day.")} icon={<Activity className="size-5" />} />
               <MetricCard label={t("Events today")} value={summary.todayEvents} hint={t("Consenting product interactions received today.")} icon={<MousePointerClick className="size-5" />} />
               <MetricCard label={t("Total events")} value={summary.totalEvents} hint={t("All consenting product interactions received.")} icon={<Globe2 className="size-5" />} />
             </div>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="auto-fit-grid telemetry-panels mt-6">
               <Distribution title={t("Where users go")} items={summary.pages} />
               <Distribution title={t("What users do")} items={summary.actions} />
               <Distribution title={t("Interface languages")} items={summary.locales} />

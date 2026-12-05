@@ -152,7 +152,7 @@ export function FilterPanel({
           }}
           getAriaLabel={(index) => (index === 0 ? t("Minimum subscribers") : t("Maximum subscribers"))}
         />
-        <div className="mt-3 grid grid-cols-4 gap-1.5">
+        <div className="filter-size-grid mt-3">
           {[
             ["Micro", 100, 10_000],
             ["Emerging", 10_000, 100_000],

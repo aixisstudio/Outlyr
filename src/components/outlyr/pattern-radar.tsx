@@ -31,7 +31,7 @@ export function PatternRadar({
         </div>
         <p className="font-mono text-xs text-muted-foreground">{t("{count} active clusters", { count: clusters.length })}</p>
       </div>
-      <div className="grid gap-px bg-white/8 md:grid-cols-2 xl:grid-cols-3">
+      <div className="auto-fit-grid pattern-grid bg-white/8">
         {clusters.map((cluster) => (
           <article key={cluster.label} className="bg-card p-5">
             <div className="flex items-start justify-between gap-4">

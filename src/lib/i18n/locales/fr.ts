@@ -63,7 +63,7 @@ const dictionary: TranslationDictionary = {
   "Duration": "Durée",
   "Dutch": "Néerlandais",
   "Enable YouTube Data API v3": "Activer l'API de données YouTube v3",
-  "Engage": "Engagement",
+  "Engage": "Eng.",
   "Engagement": "Engagement",
   "English": "Anglais",
   "Enter the TELEMETRY_ADMIN_TOKEN configured on the deployment.": "Saisissez le TELEMETRY_ADMIN_TOKEN configuré sur le déploiement.",
