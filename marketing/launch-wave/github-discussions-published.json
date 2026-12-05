@@ -1,0 +1,51 @@
+[
+  {
+    "slug": "baseline-edge-cases",
+    "ok": true,
+    "number": 20,
+    "url": "https://github.com/aixisstudio/Outlyr/discussions/20",
+    "title": "Research question: how should mixed Shorts and long-form channels be baselined?"
+  },
+  {
+    "slug": "confidence-ui",
+    "ok": true,
+    "number": 21,
+    "url": "https://github.com/aixisstudio/Outlyr/discussions/21",
+    "title": "Design question: how visible should uncertainty be?"
+  },
+  {
+    "slug": "ethical-adaptation",
+    "ok": true,
+    "number": 22,
+    "url": "https://github.com/aixisstudio/Outlyr/discussions/22",
+    "title": "How should a research brief encourage adaptation instead of copying?"
+  },
+  {
+    "slug": "localization",
+    "ok": true,
+    "number": 23,
+    "url": "https://github.com/aixisstudio/Outlyr/discussions/23",
+    "title": "Localization feedback wanted for eight language coverage"
+  },
+  {
+    "slug": "scoring",
+    "ok": true,
+    "number": 24,
+    "url": "https://github.com/aixisstudio/Outlyr/discussions/24",
+    "title": "Scoring model discussion: is 45 percent lift the right weight?"
+  },
+  {
+    "slug": "telemetry",
+    "ok": true,
+    "number": 25,
+    "url": "https://github.com/aixisstudio/Outlyr/discussions/25",
+    "title": "Privacy-first telemetry: what should be measured and what should never be measured?"
+  },
+  {
+    "slug": "use-cases",
+    "ok": true,
+    "number": 26,
+    "url": "https://github.com/aixisstudio/Outlyr/discussions/26",
+    "title": "Share your niche research workflow"
+  }
+]
