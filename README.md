@@ -152,10 +152,11 @@ See [the telemetry wiki](https://github.com/aixisstudio/Outlyr/wiki/Telemetry) f
 
 ## Community and operations
 
-- GitHub issue templates cover bugs, feature requests and ranking research experiments.
-- GitHub Actions run verification, CodeQL, dependency review and GitHub Pages deployment.
-- The static product documentation lives in `docs/` and deploys to GitHub Pages.
-- Wiki source files live in `wiki/` so documentation changes can be reviewed with the repository.
+- [GitHub issues](https://github.com/aixisstudio/Outlyr/issues) use templates for bugs, feature requests and ranking research experiments.
+- [GitHub Actions](https://github.com/aixisstudio/Outlyr/actions) run verification, CodeQL, dependency review, Dependabot updates and GitHub Pages deployment.
+- The static product documentation lives in `docs/` and deploys to [GitHub Pages](https://aixisstudio.github.io/Outlyr/).
+- The [product wiki](https://github.com/aixisstudio/Outlyr/wiki) documents methodology, API setup, telemetry, development and roadmap. Source copies live in `wiki/` for review.
+- The private [Outlyr product operating system](https://github.com/users/aixisstudio/projects/21) project tracks the current research and product backlog.
 
 ## License
 
