@@ -40,6 +40,7 @@ import { localizeAdaptation, localizeEvidence } from "@/lib/i18n/insights";
 import { findSimilarVideos } from "@/lib/patterns";
 import { buildResearchBrief } from "@/lib/research-brief";
 import { downloadTextFile } from "@/lib/export";
+import { trackTelemetry } from "@/lib/telemetry/client";
 
 function DetailMetric({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
@@ -243,7 +244,10 @@ export function VideoDetailSheet({
             </Button>
             <Button
               variant="outline"
-              onClick={() => downloadTextFile(`outlyr-brief-${video.id}.md`, buildResearchBrief(video, t), "text/markdown;charset=utf-8")}
+              onClick={() => {
+                downloadTextFile(`outlyr-brief-${video.id}.md`, buildResearchBrief(video, t), "text/markdown;charset=utf-8");
+                trackTelemetry("export_brief", { format: video.format, baseline: video.baseline.kind });
+              }}
             >
               <Copy />
               {t("Export brief")}

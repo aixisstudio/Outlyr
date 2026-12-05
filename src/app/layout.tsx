@@ -3,6 +3,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "./globals.css";
 import { I18nProvider } from "@/components/outlyr/i18n/provider";
+import { TelemetryRuntime } from "@/components/outlyr/telemetry-runtime";
 
 export const metadata: Metadata = {
   title: {
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="dark h-full antialiased">
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        <I18nProvider>{children}</I18nProvider>
+        <I18nProvider>{children}<TelemetryRuntime /></I18nProvider>
       </body>
     </html>
   );

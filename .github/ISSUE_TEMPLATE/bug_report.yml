@@ -1,0 +1,47 @@
+name: Bug report
+description: Report a reproducible problem in Outlyr
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for helping improve Outlyr. Please include enough detail for a maintainer to reproduce the issue."
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      placeholder: "1. Open Outlyr\n2. Scan ...\n3. Observe ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Product area
+      options:
+        - Outlier search
+        - Scoring or baselines
+        - Filters
+        - Internationalization
+        - Telemetry
+        - API key setup
+        - UI or accessibility
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: "Safari 26, macOS, iPhone 16, ..."
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste browser console errors or add screenshots. Do not include API keys.

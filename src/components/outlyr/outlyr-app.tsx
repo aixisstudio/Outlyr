@@ -45,6 +45,7 @@ import { VideoDetailSheet } from "@/components/outlyr/video-detail-sheet";
 import { ApiKeySetup } from "@/components/outlyr/api-key-setup";
 import { LanguageSwitcher } from "@/components/outlyr/language-switcher";
 import { useT } from "@/components/outlyr/i18n/provider";
+import { trackTelemetry } from "@/lib/telemetry/client";
 
 const quickNiches = [
   "creator systems",
@@ -136,10 +137,20 @@ export function OutlyrApp() {
       if (!result.ok) {
         throw new Error(payload.hint ? `${payload.error}. ${payload.hint}` : payload.error ?? "Search failed");
       }
-      setResponse(payload as SearchResponse);
+      const searchPayload = payload as SearchResponse;
+      setResponse(searchPayload);
       setLastSignature(scanSignature(nextFilters));
+      trackTelemetry("scan_completed", {
+        mode: searchPayload.mode,
+        depth: nextFilters.scanDepth,
+        results: searchPayload.items.length,
+        exactBaselines: searchPayload.meta.exactBaselines,
+      });
     } catch (cause) {
-      if (cause instanceof Error && cause.name !== "AbortError") setError(cause.message);
+      if (cause instanceof Error && cause.name !== "AbortError") {
+        setError(cause.message);
+        trackTelemetry("scan_failed", { depth: nextFilters.scanDepth });
+      }
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
@@ -175,27 +186,43 @@ export function OutlyrApp() {
   const openVideo = useCallback((video: VideoAnalysis) => {
     setSelectedVideo(video);
     setSheetOpen(true);
+    trackTelemetry("video_opened", {
+      format: video.format,
+      baseline: video.baseline.kind,
+      scoreBand: video.metrics.outlyrScore >= 80 ? "80plus" : video.metrics.outlyrScore >= 60 ? "60to79" : "below60",
+    });
   }, []);
 
   const toggleSaved = useCallback((id: string) => {
-    setWatchlist((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+    setWatchlist((current) => {
+      const saved = current.includes(id);
+      trackTelemetry("watchlist_toggled", { action: saved ? "removed" : "saved" });
+      return saved ? current.filter((item) => item !== id) : [...current, id];
+    });
   }, [setWatchlist]);
 
   const submitSearch = useCallback((event?: React.FormEvent) => {
     event?.preventDefault();
     const next = { ...filters, query: queryInput.trim() || DEFAULT_FILTERS.query };
     setFilters(next);
+    trackTelemetry("scan_submitted", {
+      depth: next.scanDepth,
+      format: next.format,
+      customQuery: queryInput.trim() !== DEFAULT_FILTERS.query,
+    });
     void runSearch(next);
   }, [filters, queryInput, runSearch]);
 
   const exportCsv = useCallback(() => {
     const stamp = new Date().toISOString().slice(0, 10);
     downloadTextFile(`outlyr-${stamp}.csv`, videosToCsv(videos), "text/csv;charset=utf-8");
+    trackTelemetry("export_csv", { results: videos.length });
   }, [videos]);
 
   const exportJson = useCallback(() => {
     const stamp = new Date().toISOString().slice(0, 10);
     downloadTextFile(`outlyr-${stamp}.json`, JSON.stringify(videos, null, 2), "application/json");
+    trackTelemetry("export_json", { results: videos.length });
   }, [videos]);
 
   const mode = response?.mode ?? "demo";
@@ -211,6 +238,9 @@ export function OutlyrApp() {
               {mode === "live" ? t("live api") : t("demo mode")}
             </Badge>
             <LanguageSwitcher />
+            <Link href="/telemetry" aria-label={t("Telemetry")} className="hidden rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground lg:inline-flex">
+              {t("Telemetry")}
+            </Link>
             <Link href="/methodology" aria-label={t("Methodology")} className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground sm:px-3">
               <BookOpen className="size-4 sm:hidden" />
               <span className="hidden sm:inline">{t("Methodology")}</span>

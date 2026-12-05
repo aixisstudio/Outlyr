@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/aixisstudio/Outlyr/wiki
+    about: Read the product wiki before opening a usage question.
+  - name: Methodology
+    url: https://aixisstudio.github.io/Outlyr/
+    about: Read the public methodology and product documentation.

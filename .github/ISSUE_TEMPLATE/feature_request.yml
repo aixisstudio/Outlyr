@@ -1,0 +1,35 @@
+name: Feature request
+description: Propose a research workflow, scoring improvement or product feature
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What research problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the workflow, UX and expected output.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence or references
+      description: Links to creator workflows, competing tools, papers or examples. Do not include private data.
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Expected impact
+      options:
+        - Critical differentiator
+        - High value workflow improvement
+        - Quality of life
+        - Experimental
+    validations:
+      required: true

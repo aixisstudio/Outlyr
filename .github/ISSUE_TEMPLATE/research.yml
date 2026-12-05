@@ -1,0 +1,24 @@
+name: Research experiment
+description: Propose or document an outlier detection experiment
+title: "[Research]: "
+labels: ["research"]
+body:
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Hypothesis
+      description: What signal or ranking change should improve research quality?
+    validations:
+      required: true
+  - type: textarea
+    id: measurement
+    attributes:
+      label: Measurement plan
+      description: How will we know whether this improves precision, diversity or actionability?
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks
+      description: Bias, quota cost, privacy or misleading metric risks.

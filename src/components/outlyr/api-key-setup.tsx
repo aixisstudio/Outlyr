@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/components/outlyr/i18n/provider";
+import { trackTelemetry } from "@/lib/telemetry/client";
 
 type ValidationState = YouTubeKeyDiagnostic & { key: string };
 
@@ -65,6 +66,7 @@ export function ApiKeySetup({
     const key = apiKey.trim();
     if (!key) return;
     setValidating(true);
+    trackTelemetry("api_key_validation_started");
     try {
       const response = await fetch("/api/youtube-key", {
         method: "POST",
@@ -73,6 +75,7 @@ export function ApiKeySetup({
       });
       const payload = await response.json() as YouTubeKeyDiagnostic;
       setValidation({ ...payload, key });
+      trackTelemetry("api_key_validation_completed", { ok: payload.ok, status: payload.status });
     } catch {
       setValidation({
         key,

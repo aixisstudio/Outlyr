@@ -136,6 +136,27 @@ src/components/ui       reusable Base UI/coss primitives
 
 The route validates the complete filter object with zod. It returns ranked video analyses plus metadata about scan depth, exact baselines, estimated quota use, cache status and warnings.
 
+## Product telemetry
+
+Outlyr includes privacy-first product telemetry. It is consent based, does not collect YouTube keys, raw search queries, video titles or precise IP addresses, and reports aggregate visitors, daily visitors, pages and product actions at `/telemetry`.
+
+Development uses in-memory counters. For durable production metrics configure Upstash Redis and protect the dashboard:
+
+```bash
+UPSTASH_REDIS_REST_URL=...
+UPSTASH_REDIS_REST_TOKEN=...
+TELEMETRY_ADMIN_TOKEN=...
+```
+
+See [the telemetry wiki](https://github.com/aixisstudio/Outlyr/wiki/Telemetry) for the data policy and operational details.
+
+## Community and operations
+
+- GitHub issue templates cover bugs, feature requests and ranking research experiments.
+- GitHub Actions run verification, CodeQL, dependency review and GitHub Pages deployment.
+- The static product documentation lives in `docs/` and deploys to GitHub Pages.
+- Wiki source files live in `wiki/` so documentation changes can be reviewed with the repository.
+
 ## License
 
 MIT. See `LICENSE`.

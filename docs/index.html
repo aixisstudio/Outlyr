@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outlyr: YouTube outlier intelligence</title>
+  <meta name="description" content="Outlyr finds YouTube videos that outperform their own channel baseline, with privacy-first telemetry and multilingual research workflows.">
+  <style>
+    :root { color-scheme: dark; --bg:#08090c; --panel:#10131a; --line:#ffffff1c; --text:#f5f7fb; --muted:#9aa4b2; --accent:#a7f36b; }
+    * { box-sizing:border-box } body { margin:0; background:radial-gradient(circle at 20% 0%,#1d3319 0,transparent 32rem),var(--bg); color:var(--text); font-family:Inter,ui-sans-serif,system-ui,sans-serif; line-height:1.6 }
+    a { color:inherit } .wrap { width:min(1120px,92vw); margin:auto } nav { display:flex; justify-content:space-between; align-items:center; padding:28px 0 } .brand { font-weight:900; letter-spacing:-.04em; font-size:24px; text-decoration:none } .brand span { color:var(--accent) } nav div:last-child { display:flex; gap:18px; font-size:14px; color:var(--muted) }
+    .hero { padding:86px 0 64px; display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center } .eyebrow { color:var(--accent); text-transform:uppercase; letter-spacing:.18em; font-size:12px; font-weight:800 } h1 { font-size:clamp(42px,7vw,86px); line-height:.92; letter-spacing:-.07em; margin:16px 0 } .lead { color:var(--muted); font-size:19px; max-width:680px }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px } .button { border:1px solid var(--line); border-radius:12px; padding:12px 16px; text-decoration:none; font-weight:700; background:#ffffff0b }.button.primary { background:var(--accent); color:#071006; border-color:transparent }
+    .panel { background:linear-gradient(145deg,#ffffff12,#ffffff05); border:1px solid var(--line); border-radius:28px; padding:24px; box-shadow:0 30px 90px #0007 } .metric { display:flex; justify-content:space-between; padding:16px 0; border-bottom:1px solid var(--line) }.metric:last-child{border:0}.metric strong{font-size:28px;color:var(--accent)}
+    section { padding:42px 0 } h2 { font-size:34px; letter-spacing:-.04em; margin:0 0 18px } .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px }.card { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:22px }.card h3{margin-top:0}.card p,li{color:var(--muted)}
+    code { background:#ffffff12; border-radius:6px; padding:2px 6px } pre { overflow:auto; background:#050607; border:1px solid var(--line); border-radius:16px; padding:18px } footer { color:var(--muted); border-top:1px solid var(--line); padding:28px 0 44px; margin-top:36px }
+    @media(max-width:850px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr}nav div:last-child{display:none}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav><a class="brand" href="./">Outlyr<span>.</span></a><div><a href="#methodology">Methodology</a><a href="#telemetry">Telemetry</a><a href="#development">Development</a><a href="https://github.com/aixisstudio/Outlyr">GitHub</a></div></nav>
+    <header class="hero">
+      <div>
+        <div class="eyebrow">Channel relative YouTube research</div>
+        <h1>Find breakouts before they look obvious.</h1>
+        <p class="lead">Outlyr ranks videos by the performance of their own channel, not by raw vanity reach. It combines baseline lift, momentum, engagement, confidence, pattern clustering and exportable research briefs in eight languages.</p>
+        <div class="actions"><a class="button primary" href="https://github.com/aixisstudio/Outlyr">Open the app repository</a><a class="button" href="https://github.com/aixisstudio/Outlyr/wiki">Read the wiki</a></div>
+      </div>
+      <div class="panel" aria-label="Example scoring signals">
+        <div class="metric"><span>Channel lift</span><strong>12.4x</strong></div>
+        <div class="metric"><span>Momentum</span><strong>321 VPH</strong></div>
+        <div class="metric"><span>Confidence</span><strong>91%</strong></div>
+        <div class="metric"><span>Evidence</span><strong>Exact baseline</strong></div>
+      </div>
+    </header>
+
+    <section id="methodology">
+      <h2>Methodology</h2>
+      <div class="grid">
+        <article class="card"><h3>Relative lift</h3><p>Each video is compared with recent uploads from the same channel. Shorts are compared with Shorts, and long videos with long videos.</p></article>
+        <article class="card"><h3>Momentum</h3><p>Views per hour helps surface videos still compounding, without allowing raw velocity to replace channel-relative evidence.</p></article>
+        <article class="card"><h3>Visible confidence</h3><p>Exact baselines, proxy baselines, sample quality and robust statistics are exposed instead of hiding uncertainty behind a single opaque score.</p></article>
+      </div>
+    </section>
+
+    <section id="telemetry">
+      <h2>Privacy-first telemetry</h2>
+      <p class="lead">Telemetry is consent based and aggregate. It counts anonymous browser profiles, daily usage, visited product pages and high-level actions such as scans, exports and detail views. It does not store YouTube keys, raw search queries, video titles or precise IP addresses.</p>
+      <pre><code>UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+TELEMETRY_ADMIN_TOKEN=</code></pre>
+      <p>Without Upstash credentials the development server uses in-memory telemetry. In production, configure Upstash for durable counters, then open <code>/telemetry</code>.</p>
+    </section>
+
+    <section id="development">
+      <h2>Development</h2>
+      <pre><code>npm ci
+npm run dev
+npm run typecheck
+npm test
+npm run lint
+npm run build</code></pre>
+      <ul>
+        <li>Main scanner: <code>src/components/outlyr/outlyr-app.tsx</code></li>
+        <li>Scoring: <code>src/lib/scoring.ts</code></li>
+        <li>YouTube ingestion: <code>src/lib/server/youtube.ts</code></li>
+        <li>Telemetry: <code>src/lib/server/telemetry.ts</code></li>
+      </ul>
+    </section>
+    <footer>MIT licensed. Built by aiXis Studio. <a href="https://github.com/aixisstudio/Outlyr">Contribute on GitHub</a>.</footer>
+  </div>
+</body>
+</html>
