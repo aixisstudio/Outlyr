@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   readTelemetrySummary,
   recordTelemetryEvent,
@@ -35,6 +35,44 @@ describe("telemetry validation", () => {
   it("sanitizes unusual paths defensively", () => {
     expect(sanitizeTelemetryPath("/telemetry?token=secret")).toBe("/telemetry");
     expect(sanitizeTelemetryPath("not a url")).toBe("/");
+  });
+});
+
+describe("production telemetry configuration", () => {
+  beforeEach(() => resetTelemetryMemory());
+
+  it("supports the variable names created by the Vercel Upstash marketplace", async () => {
+    const keys = [
+      "UPSTASH_REDIS_REST_URL",
+      "UPSTASH_REDIS_REST_TOKEN",
+      "UPSTASH_REDIS_REST_KV_REST_API_URL",
+      "UPSTASH_REDIS_REST_KV_REST_API_TOKEN",
+    ] as const;
+    const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    process.env.UPSTASH_REDIS_REST_KV_REST_API_URL = "https://telemetry.example.upstash.io/";
+    process.env.UPSTASH_REDIS_REST_KV_REST_API_TOKEN = "test-token";
+    const fetchMock = vi.fn(async () => new Response("[]", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const event = validateTelemetryEvent(validEvent);
+      expect(event).not.toBeNull();
+      await recordTelemetryEvent(event!);
+      expect(fetchMock).toHaveBeenCalledWith(
+        "https://telemetry.example.upstash.io/pipeline",
+        expect.objectContaining({
+          method: "POST",
+          headers: expect.objectContaining({ authorization: "Bearer test-token" }),
+        }),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+      for (const key of keys) {
+        if (previous[key] === undefined) delete process.env[key];
+        else process.env[key] = previous[key];
+      }
+    }
   });
 });
 

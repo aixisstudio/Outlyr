@@ -26,7 +26,7 @@
         <div class="eyebrow">Channel relative YouTube research</div>
         <h1>Find breakouts before they look obvious.</h1>
         <p class="lead">Outlyr ranks videos by the performance of their own channel, not by raw vanity reach. It combines baseline lift, momentum, engagement, confidence, pattern clustering and exportable research briefs in eight languages.</p>
-        <div class="actions"><a class="button primary" href="https://github.com/aixisstudio/Outlyr">Open the app repository</a><a class="button" href="https://github.com/aixisstudio/Outlyr/wiki">Read the wiki</a></div>
+        <div class="actions"><a class="button primary" href="https://outlyr-three.vercel.app">Open the live app</a><a class="button" href="https://github.com/aixisstudio/Outlyr">Repository</a><a class="button" href="https://github.com/aixisstudio/Outlyr/wiki">Read the wiki</a></div>
       </div>
       <div class="panel" aria-label="Example scoring signals">
         <div class="metric"><span>Channel lift</span><strong>12.4x</strong></div>
@@ -50,8 +50,11 @@
       <p class="lead">Telemetry is consent based and aggregate. It counts anonymous browser profiles, daily usage, visited product pages and high-level actions such as scans, exports and detail views. It does not store YouTube keys, raw search queries, video titles or precise IP addresses.</p>
       <pre><code>UPSTASH_REDIS_REST_URL=
 UPSTASH_REDIS_REST_TOKEN=
+# Vercel Marketplace aliases also supported:
+UPSTASH_REDIS_REST_KV_REST_API_URL=
+UPSTASH_REDIS_REST_KV_REST_API_TOKEN=
 TELEMETRY_ADMIN_TOKEN=</code></pre>
-      <p>Without Upstash credentials the development server uses in-memory telemetry. In production, configure Upstash for durable counters, then open <code>/telemetry</code>.</p>
+      <p>Without Upstash credentials the development server uses in-memory telemetry. Production uses a Vercel Upstash Redis database for durable counters, with the dashboard protected at <a href="https://outlyr-three.vercel.app/telemetry"><code>/telemetry</code></a>.</p>
     </section>
 
     <section id="development">

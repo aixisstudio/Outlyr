@@ -25,7 +25,10 @@ Development uses memory when no external storage is configured. Production shoul
 ```bash
 UPSTASH_REDIS_REST_URL=
 UPSTASH_REDIS_REST_TOKEN=
+# Vercel Marketplace aliases also supported:
+UPSTASH_REDIS_REST_KV_REST_API_URL=
+UPSTASH_REDIS_REST_KV_REST_API_TOKEN=
 TELEMETRY_ADMIN_TOKEN=
 ```
 
-The dashboard is available at `/telemetry`. If `TELEMETRY_ADMIN_TOKEN` is set, the dashboard asks for that token before revealing metrics.
+The production dashboard is available at <https://outlyr-three.vercel.app/telemetry>. If `TELEMETRY_ADMIN_TOKEN` is set, the dashboard asks for that token before revealing metrics.

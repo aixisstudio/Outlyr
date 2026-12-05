@@ -4,6 +4,8 @@ Find YouTube videos that beat their channel, not just videos that look big.
 
 Outlyr is a public YouTube outlier research application. It ranks videos by channel-relative lift, momentum, engagement, recency and audience leverage, then explains why each result is breaking out and how to ethically adapt the underlying packaging mechanism.
 
+Production application: [outlyr-three.vercel.app](https://outlyr-three.vercel.app). Demo mode works without a key, and visitors can use their own YouTube Data API key for live scans.
+
 ## Why it exists
 
 Raw view counts mostly reward channel size. A useful outlier tool has to answer a harder question: did this video outperform the audience baseline that its channel normally carries?
@@ -145,6 +147,9 @@ Development uses in-memory counters. For durable production metrics configure Up
 ```bash
 UPSTASH_REDIS_REST_URL=...
 UPSTASH_REDIS_REST_TOKEN=...
+# Vercel Marketplace aliases are also supported:
+UPSTASH_REDIS_REST_KV_REST_API_URL=...
+UPSTASH_REDIS_REST_KV_REST_API_TOKEN=...
 TELEMETRY_ADMIN_TOKEN=...
 ```
 
@@ -154,6 +159,7 @@ See [the telemetry wiki](https://github.com/aixisstudio/Outlyr/wiki/Telemetry) f
 
 - [GitHub issues](https://github.com/aixisstudio/Outlyr/issues) use templates for bugs, feature requests and ranking research experiments.
 - [GitHub Actions](https://github.com/aixisstudio/Outlyr/actions) run verification, CodeQL, dependency review, Dependabot updates and GitHub Pages deployment.
+- The production Next.js application deploys to [Vercel](https://outlyr-three.vercel.app) from the `main` branch.
 - The static product documentation lives in `docs/` and deploys to [GitHub Pages](https://aixisstudio.github.io/Outlyr/).
 - The [product wiki](https://github.com/aixisstudio/Outlyr/wiki) documents methodology, API setup, telemetry, development and roadmap. Source copies live in `wiki/` for review.
 - The private [Outlyr product operating system](https://github.com/users/aixisstudio/projects/21) project tracks the current research and product backlog.
