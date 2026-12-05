@@ -27,7 +27,8 @@ export function TelemetryRuntime() {
 
   useEffect(() => {
     if (!loaded || consent !== "accepted") return;
-    trackTelemetry("page_view");
+    const timeout = window.setTimeout(() => trackTelemetry("page_view"), 30);
+    return () => window.clearTimeout(timeout);
   }, [consent, loaded, pathname]);
 
   if (!loaded || consent !== null) return null;
