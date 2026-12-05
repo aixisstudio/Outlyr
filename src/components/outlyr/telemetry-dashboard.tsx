@@ -104,7 +104,7 @@ export function TelemetryDashboard() {
           <Badge variant="secondary">{t("Private product analytics")}</Badge>
           <h1 className="mt-4 font-heading text-4xl font-black tracking-tight sm:text-5xl">{t("Telemetry command center")}</h1>
           <p className="mt-4 text-base leading-7 text-muted-foreground">
-            {t("Aggregate usage only. Outlyr does not store YouTube keys, raw search queries, video titles or precise IP addresses in product telemetry.")}
+            {t("Aggregate usage only. Outlyr does not store YouTube keys, raw search queries, video titles or precise IP addresses in product telemetry. Country is only coarse region data when supplied by the hosting platform.")}
           </p>
         </div>
 
@@ -132,6 +132,7 @@ export function TelemetryDashboard() {
               <Distribution title={t("Where users go")} items={summary.pages} />
               <Distribution title={t("What users do")} items={summary.actions} />
               <Distribution title={t("Interface languages")} items={summary.locales} />
+              <Distribution title={t("User countries")} items={summary.countries} />
               <Distribution title={t("Scan depth mix")} items={summary.scanDepths} />
             </div>
 

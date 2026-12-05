@@ -35,6 +35,7 @@ export interface TelemetryRecentEvent {
   locale: string;
   visitorId: string;
   metadata: Record<string, string | number | boolean>;
+  country: string;
   createdAt: string;
 }
 
@@ -48,6 +49,7 @@ export interface TelemetrySummary {
   pages: TelemetrySummaryItem[];
   actions: TelemetrySummaryItem[];
   locales: TelemetrySummaryItem[];
+  countries: TelemetrySummaryItem[];
   scanDepths: TelemetrySummaryItem[];
   recentEvents: TelemetryRecentEvent[];
 }

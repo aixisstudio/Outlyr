@@ -25,6 +25,7 @@ interface MemoryState {
   pages: Map<string, number>;
   actions: Map<string, number>;
   locales: Map<string, number>;
+  countries: Map<string, number>;
   scanDepths: Map<string, number>;
   recentEvents: TelemetryRecentEvent[];
 }
@@ -42,6 +43,7 @@ function createMemoryState(): MemoryState {
     pages: new Map(),
     actions: new Map(),
     locales: new Map(),
+    countries: new Map(),
     scanDepths: new Map(),
     recentEvents: [],
   };
@@ -51,7 +53,16 @@ function memoryState(): MemoryState {
   const store = globalThis as typeof globalThis & { __outlyrTelemetry?: StoreShape };
   store.__outlyrTelemetry ??= {};
   store.__outlyrTelemetry.memory ??= createMemoryState();
-  return store.__outlyrTelemetry.memory;
+  const memory = store.__outlyrTelemetry.memory;
+  memory.countries ??= new Map();
+  memory.scanDepths ??= new Map();
+  memory.locales ??= new Map();
+  memory.pages ??= new Map();
+  memory.actions ??= new Map();
+  memory.dailyEvents ??= new Map();
+  memory.dailyVisitors ??= new Map();
+  memory.recentEvents ??= [];
+  return memory;
 }
 
 export function resetTelemetryMemory(): void {
@@ -151,7 +162,7 @@ async function upstashPipeline(commands: unknown[][]): Promise<Array<{ result?: 
   return response.json() as Promise<Array<{ result?: unknown; error?: string }>>;
 }
 
-function recordMemory(input: TelemetryEventInput, createdAt = new Date()): void {
+function recordMemory(input: TelemetryEventInput, createdAt = new Date(), country = "unknown"): void {
   const memory = memoryState();
   const day = utcDay(createdAt);
   memory.totalVisitors.add(input.visitorId);
@@ -163,12 +174,14 @@ function recordMemory(input: TelemetryEventInput, createdAt = new Date()): void 
   increment(memory.pages, input.path);
   increment(memory.actions, input.event);
   increment(memory.locales, input.locale ?? "unknown");
+  increment(memory.countries, country);
   if (input.event === "scan_submitted" && typeof input.metadata?.depth === "string") {
     increment(memory.scanDepths, input.metadata.depth);
   }
   memory.recentEvents.unshift({
     ...input,
     locale: input.locale ?? "unknown",
+    country,
     metadata: input.metadata ?? {},
     createdAt: createdAt.toISOString(),
   });
@@ -188,14 +201,16 @@ function memorySummary(): TelemetrySummary {
     pages: sortedItems(memory.pages),
     actions: sortedItems(memory.actions),
     locales: sortedItems(memory.locales),
+    countries: sortedItems(memory.countries),
     scanDepths: sortedItems(memory.scanDepths),
     recentEvents: memory.recentEvents.slice(0, 20),
   };
 }
 
-export async function recordTelemetryEvent(input: TelemetryEventInput): Promise<void> {
+export async function recordTelemetryEvent(input: TelemetryEventInput, context: { country?: string } = {}): Promise<void> {
+  const country = context.country ?? "unknown";
   if (!upstashConfig()) {
-    recordMemory(input);
+    recordMemory(input, new Date(), country);
     return;
   }
   const day = utcDay();
@@ -203,6 +218,7 @@ export async function recordTelemetryEvent(input: TelemetryEventInput): Promise<
   const recent: TelemetryRecentEvent = {
     ...input,
     locale: input.locale ?? "unknown",
+    country,
     metadata: input.metadata ?? {},
     createdAt,
   };
@@ -216,6 +232,7 @@ export async function recordTelemetryEvent(input: TelemetryEventInput): Promise<
     ["HINCRBY", "telemetry:v1:pages", input.path, 1],
     ["HINCRBY", "telemetry:v1:actions", input.event, 1],
     ["HINCRBY", "telemetry:v1:locales", input.locale ?? "unknown", 1],
+    ["HINCRBY", "telemetry:v1:countries", country, 1],
     ["LPUSH", "telemetry:v1:recent", JSON.stringify(recent)],
     ["LTRIM", "telemetry:v1:recent", 0, 99],
   ];
@@ -225,7 +242,7 @@ export async function recordTelemetryEvent(input: TelemetryEventInput): Promise<
   try {
     await upstashPipeline(commands);
   } catch {
-    recordMemory(input);
+    recordMemory(input, new Date(), country);
   }
 }
 
@@ -241,10 +258,11 @@ export async function readTelemetrySummary(): Promise<TelemetrySummary> {
       ["HGETALL", "telemetry:v1:pages"],
       ["HGETALL", "telemetry:v1:actions"],
       ["HGETALL", "telemetry:v1:locales"],
+      ["HGETALL", "telemetry:v1:countries"],
       ["HGETALL", "telemetry:v1:scan-depths"],
       ["LRANGE", "telemetry:v1:recent", 0, 19],
     ]);
-    const rawRecent = Array.isArray(results[8]?.result) ? results[8].result as string[] : [];
+    const rawRecent = Array.isArray(results[9]?.result) ? results[9].result as string[] : [];
     return {
       generatedAt: new Date().toISOString(),
       storage: "upstash",
@@ -255,7 +273,8 @@ export async function readTelemetrySummary(): Promise<TelemetrySummary> {
       pages: itemsFromPairs(results[4]?.result),
       actions: itemsFromPairs(results[5]?.result),
       locales: itemsFromPairs(results[6]?.result),
-      scanDepths: itemsFromPairs(results[7]?.result),
+      countries: itemsFromPairs(results[7]?.result),
+      scanDepths: itemsFromPairs(results[8]?.result),
       recentEvents: rawRecent.map((item) => {
         try { return JSON.parse(item) as TelemetryRecentEvent; } catch { return null; }
       }).filter((item): item is TelemetryRecentEvent => item !== null),
@@ -263,6 +282,11 @@ export async function readTelemetrySummary(): Promise<TelemetrySummary> {
   } catch {
     return memorySummary();
   }
+}
+
+export function telemetryCountryFromHeaders(headers: Headers): string {
+  const raw = headers.get("x-vercel-ip-country") ?? headers.get("cf-ipcountry") ?? headers.get("x-country-code") ?? "unknown";
+  return /^[A-Z]{2}$/.test(raw) ? raw : "unknown";
 }
 
 export function telemetryAdminAuthorized(provided: string | null): boolean {
