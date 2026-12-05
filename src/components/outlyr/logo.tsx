@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/outlyr/i18n/provider";
 
 export function OutlyrMark({ className }: { className?: string }) {
   return (
@@ -12,13 +13,14 @@ export function OutlyrMark({ className }: { className?: string }) {
 }
 
 export function OutlyrLogo({ compact = false }: { compact?: boolean }) {
+  const { t } = useT();
   return (
     <span className="inline-flex items-center gap-3">
       <OutlyrMark />
       {!compact && (
         <span className="flex flex-col leading-none">
           <span className="font-heading text-lg font-bold tracking-tight">Outlyr</span>
-          <span className="text-micro mt-1 text-muted-foreground">signal scanner</span>
+          <span className="text-micro mt-1 text-muted-foreground">{t("signal scanner")}</span>
         </span>
       )}
     </span>

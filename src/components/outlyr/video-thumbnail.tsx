@@ -1,7 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import type { VideoAnalysis } from "@/lib/types";
 import { duration } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/outlyr/i18n/provider";
 
 function hashText(text: string): number {
   let hash = 0;
@@ -28,6 +31,7 @@ export function VideoThumbnail({
   priority?: boolean;
   className?: string;
 }) {
+  const { t } = useT();
   const hash = hashText(video.id + video.title);
   const palette = palettes[hash % palettes.length];
   const initials = video.title
@@ -64,7 +68,7 @@ export function VideoThumbnail({
                 {initials}
               </span>
               <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/50">
-                demo signal
+                {t("demo signal")}
               </span>
             </div>
             <div>
@@ -82,10 +86,10 @@ export function VideoThumbnail({
               </div>
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/48">
-                  {video.topics[0] ?? "breakout pattern"}
+                  {t(video.topics[0] ?? "breakout pattern")}
                 </p>
                 <p className="mt-1 max-w-[92%] font-heading text-xl font-bold leading-tight text-white">
-                  {video.metrics.multiplier.toFixed(video.metrics.multiplier >= 10 ? 0 : 1)}x channel signal
+                  {video.metrics.multiplier.toFixed(video.metrics.multiplier >= 10 ? 0 : 1)}x {t("channel signal")}
                 </p>
               </div>
             </div>
@@ -97,7 +101,7 @@ export function VideoThumbnail({
         {duration(video.durationSeconds)}
       </span>
       <span className="absolute left-2 top-2 rounded-md border border-white/12 bg-black/58 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/82 backdrop-blur">
-        {video.format === "short" ? "Short" : "Long"}
+        {video.format === "short" ? t("Short") : t("Long")}
       </span>
     </div>
   );

@@ -433,6 +433,18 @@ function videoToRaw(
   };
 }
 
+
+export function baselinePriority(video: RawVideo, now = new Date()): number {
+  const baselineViews = Math.max(1, video.baseline.medianViews);
+  const proxyMultiplier = video.views / baselineViews;
+  const liftSignal = Math.log2(proxyMultiplier + 1);
+  const subscribers = video.channel.subscriberCount;
+  const smallChannelBoost = subscribers < 25_000 ? 1.35 : subscribers < 100_000 ? 1.15 : 1;
+  const ageDays = Math.max(0, (now.getTime() - new Date(video.publishedAt).getTime()) / 86_400_000);
+  const freshnessBoost = ageDays <= 30 ? 1.2 : ageDays <= 90 ? 1.1 : 1;
+  return liftSignal * smallChannelBoost * freshnessBoost;
+}
+
 async function hydrateBaselines(
   rawVideos: RawVideo[],
   channels: Map<string, ChannelItem>,
@@ -440,17 +452,17 @@ async function hydrateBaselines(
   quota: QuotaCounter,
   deep: boolean,
 ): Promise<{ videos: RawVideo[]; exactCount: number }> {
-  const channelPriority = new Map<string, number>();
+  const bestVideoByChannel = new Map<string, RawVideo>();
   for (const video of rawVideos) {
-    channelPriority.set(
-      video.channel.id,
-      Math.max(channelPriority.get(video.channel.id) ?? 0, video.views),
-    );
+    const current = bestVideoByChannel.get(video.channel.id);
+    if (!current || baselinePriority(video) > baselinePriority(current)) {
+      bestVideoByChannel.set(video.channel.id, video);
+    }
   }
-  const selectedChannels = [...channelPriority.entries()]
-    .sort((a, b) => b[1] - a[1])
+  const selectedChannels = [...bestVideoByChannel.values()]
+    .sort((a, b) => baselinePriority(b) - baselinePriority(a))
     .slice(0, deep ? 24 : 10)
-    .map(([channelId]) => channelId);
+    .map((video) => video.channel.id);
   const selected = new Set(selectedChannels);
 
   const uploadsByChannel = new Map<string, UploadReference[]>();

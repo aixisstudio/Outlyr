@@ -16,6 +16,7 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTab } from "@/components/ui/tabs";
+import { useT } from "@/components/outlyr/i18n/provider";
 
 const languages = [
   ["any", "Any language"],
@@ -96,6 +97,7 @@ export function FilterPanel({
   onChange: (patch: Partial<SearchFilters>) => void;
   resultCount: number;
 }) {
+  const { t } = useT();
   const subscriberRange = [logValue(filters.subscriberMin), logValue(filters.subscriberMax)];
   const viewRange = Math.max(2, logValue(filters.minViews));
   const durationRange = [filters.durationMinSeconds, filters.durationMaxSeconds];
@@ -104,36 +106,36 @@ export function FilterPanel({
     <aside className="panel-line sticky top-[4.5rem] max-h-[calc(100vh-5rem)] overflow-y-auto rounded-2xl border bg-card/82 backdrop-blur">
       <div className="flex items-center justify-between border-b border-white/8 px-5 py-4">
         <div>
-          <h2 className="font-heading text-base font-bold">Signal filters</h2>
-          <p className="mt-1 text-xs text-muted-foreground">{resultCount} videos in view</p>
+          <h2 className="font-heading text-base font-bold">{t("Signal filters")}</h2>
+          <p className="mt-1 text-xs text-muted-foreground">{t("{count} videos in view", { count: resultCount })}</p>
         </div>
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Reset filters"
+          aria-label={t("Reset filters")}
           onClick={() => onChange({ ...DEFAULT_FILTERS, query: filters.query })}
         >
           <RotateCcw />
         </Button>
       </div>
 
-      <FilterSection title="Format">
+      <FilterSection title={t("Format")}>
         <Tabs
           value={filters.format}
           onValueChange={(value) => onChange({ format: value as SearchFilters["format"] })}
         >
           <TabsList className="w-full">
-            <TabsTab value="all" className="flex-1">All</TabsTab>
-            <TabsTab value="long" className="flex-1">Long</TabsTab>
-            <TabsTab value="short" className="flex-1">Shorts</TabsTab>
+            <TabsTab value="all" className="flex-1">{t("All")}</TabsTab>
+            <TabsTab value="long" className="flex-1">{t("Long")}</TabsTab>
+            <TabsTab value="short" className="flex-1">{t("Shorts")}</TabsTab>
           </TabsList>
         </Tabs>
       </FilterSection>
 
-      <FilterSection title="Channel size">
+      <FilterSection title={t("Channel size")}>
         <SliderReadout
-          label="Subscribers"
-          value={`${compactNumber(filters.subscriberMin)} to ${compactNumber(filters.subscriberMax)}`}
+          label={t("Subscribers")}
+          value={t("{min} to {max}", { min: compactNumber(filters.subscriberMin), max: compactNumber(filters.subscriberMax) })}
         />
         <Slider
           value={subscriberRange}
@@ -148,7 +150,7 @@ export function FilterPanel({
               subscriberMax: fromLogValue(range[1] ?? 8),
             });
           }}
-          getAriaLabel={(index) => (index === 0 ? "Minimum subscribers" : "Maximum subscribers")}
+          getAriaLabel={(index) => (index === 0 ? t("Minimum subscribers") : t("Maximum subscribers"))}
         />
         <div className="mt-3 grid grid-cols-4 gap-1.5">
           {[
@@ -168,24 +170,24 @@ export function FilterPanel({
                   : "border-white/8 bg-white/[0.03]",
               )}
             >
-              {label}
+              {t(String(label))}
             </button>
           ))}
         </div>
       </FilterSection>
 
-      <FilterSection title="Breakout evidence">
-        <SliderReadout label="Minimum multiplier" value={`${filters.minMultiplier.toFixed(1)}x`} />
+      <FilterSection title={t("Breakout evidence")}>
+        <SliderReadout label={t("Minimum multiplier")} value={`${filters.minMultiplier.toFixed(1)}x`} />
         <Slider
           value={filters.minMultiplier}
           min={0}
           max={25}
           step={0.5}
           onValueChange={(value) => onChange({ minMultiplier: Array.isArray(value) ? value[0] : value })}
-          getAriaLabel={() => "Minimum outlier multiplier"}
+          getAriaLabel={() => t("Minimum outlier multiplier")}
         />
         <div className="mt-5">
-          <SliderReadout label="Minimum views" value={compactNumber(filters.minViews)} />
+          <SliderReadout label={t("Minimum views")} value={compactNumber(filters.minViews)} />
           <Slider
             value={viewRange}
             min={2}
@@ -195,44 +197,44 @@ export function FilterPanel({
               const next = Array.isArray(value) ? value[0] : value;
               onChange({ minViews: fromLogValue(next) });
             }}
-            getAriaLabel={() => "Minimum views"}
+            getAriaLabel={() => t("Minimum views")}
           />
         </div>
         <div className="mt-5">
-          <SliderReadout label="Minimum engagement" value={`${filters.minEngagementRate.toFixed(1)}%`} />
+          <SliderReadout label={t("Minimum engagement")} value={`${filters.minEngagementRate.toFixed(1)}%`} />
           <Slider
             value={filters.minEngagementRate}
             min={0}
             max={12}
             step={0.25}
             onValueChange={(value) => onChange({ minEngagementRate: Array.isArray(value) ? value[0] : value })}
-            getAriaLabel={() => "Minimum engagement rate"}
+            getAriaLabel={() => t("Minimum engagement rate")}
           />
         </div>
       </FilterSection>
 
-      <FilterSection title="Time and length">
+      <FilterSection title={t("Time and length")}>
         <div className="grid gap-4">
           <div>
-            <SliderReadout label="Published within" value={ages.find(([value]) => value === filters.maxAgeDays)?.[1] ?? `${filters.maxAgeDays} days`} />
+            <SliderReadout label={t("Published within")} value={t(ages.find(([value]) => value === filters.maxAgeDays)?.[1] ?? "{count} days", { count: filters.maxAgeDays })} />
             <Select
               value={filters.maxAgeDays}
               onValueChange={(value) => onChange({ maxAgeDays: Number(value) })}
             >
-              <SelectTrigger aria-label="Published within">
-                <SelectValue>{ages.find(([value]) => value === filters.maxAgeDays)?.[1] ?? `${filters.maxAgeDays} days`}</SelectValue>
+              <SelectTrigger aria-label={t("Published within")}>
+                <SelectValue>{t(ages.find(([value]) => value === filters.maxAgeDays)?.[1] ?? "{count} days", { count: filters.maxAgeDays })}</SelectValue>
               </SelectTrigger>
               <SelectPopup>
                 {ages.map(([value, label]) => (
-                  <SelectItem key={value} value={value}>{label}</SelectItem>
+                  <SelectItem key={value} value={value}>{t(label)}</SelectItem>
                 ))}
               </SelectPopup>
             </Select>
           </div>
           <div>
             <SliderReadout
-              label="Duration"
-              value={`${duration(filters.durationMinSeconds)} to ${duration(filters.durationMaxSeconds)}`}
+              label={t("Duration")}
+              value={t("{min} to {max}", { min: duration(filters.durationMinSeconds), max: duration(filters.durationMaxSeconds) })}
             />
             <Slider
               value={durationRange}
@@ -247,42 +249,42 @@ export function FilterPanel({
                   durationMaxSeconds: range[1] ?? 7200,
                 });
               }}
-              getAriaLabel={(index) => (index === 0 ? "Minimum duration" : "Maximum duration")}
+              getAriaLabel={(index) => (index === 0 ? t("Minimum duration") : t("Maximum duration"))}
             />
           </div>
         </div>
       </FilterSection>
 
-      <FilterSection title="Market">
+      <FilterSection title={t("Market")}>
         <div className="grid gap-4">
           <div>
-            <SliderReadout label="Language" value={languages.find(([value]) => value === filters.language)?.[1] ?? "Any"} />
+            <SliderReadout label={t("Language")} value={t(languages.find(([value]) => value === filters.language)?.[1] ?? "Any")} />
             <Select
               value={filters.language}
               onValueChange={(value) => onChange({ language: String(value) })}
             >
-              <SelectTrigger aria-label="Language">
-                <SelectValue>{languages.find(([value]) => value === filters.language)?.[1] ?? "Any language"}</SelectValue>
+              <SelectTrigger aria-label={t("Language")}>
+                <SelectValue>{t(languages.find(([value]) => value === filters.language)?.[1] ?? "Any language")}</SelectValue>
               </SelectTrigger>
               <SelectPopup>
                 {languages.map(([value, label]) => (
-                  <SelectItem key={value} value={value}>{label}</SelectItem>
+                  <SelectItem key={value} value={value}>{t(label)}</SelectItem>
                 ))}
               </SelectPopup>
             </Select>
           </div>
           <div>
-            <SliderReadout label="Region" value={regions.find(([value]) => value === filters.region)?.[1] ?? "Global"} />
+            <SliderReadout label={t("Region")} value={t(regions.find(([value]) => value === filters.region)?.[1] ?? "Global")} />
             <Select
               value={filters.region}
               onValueChange={(value) => onChange({ region: String(value) })}
             >
-              <SelectTrigger aria-label="Region">
-                <SelectValue>{regions.find(([value]) => value === filters.region)?.[1] ?? "Global"}</SelectValue>
+              <SelectTrigger aria-label={t("Region")}>
+                <SelectValue>{t(regions.find(([value]) => value === filters.region)?.[1] ?? "Global")}</SelectValue>
               </SelectTrigger>
               <SelectPopup>
                 {regions.map(([value, label]) => (
-                  <SelectItem key={value} value={value}>{label}</SelectItem>
+                  <SelectItem key={value} value={value}>{t(label)}</SelectItem>
                 ))}
               </SelectPopup>
             </Select>
@@ -290,21 +292,21 @@ export function FilterPanel({
         </div>
       </FilterSection>
 
-      <FilterSection title="Evidence quality">
+      <FilterSection title={t("Evidence quality")}>
         <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-white/8 bg-white/[0.03] p-3">
           <span>
             <span className="flex items-center gap-2 text-sm font-medium">
               <ShieldCheck className="size-4 text-mint" />
-              Exact baselines only
+              {t("Exact baselines only")}
             </span>
             <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-              Hide scores estimated from subscriber count.
+              {t("Hide scores estimated from subscriber count.")}
             </span>
           </span>
           <Switch
             checked={filters.exactOnly}
             onCheckedChange={(checked) => onChange({ exactOnly: checked })}
-            aria-label="Exact baselines only"
+            aria-label={t("Exact baselines only")}
           />
         </label>
       </FilterSection>

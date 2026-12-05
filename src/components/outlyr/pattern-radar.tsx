@@ -4,6 +4,7 @@ import { ArrowRight, Radar } from "lucide-react";
 import type { VideoAnalysis } from "@/lib/types";
 import { clusterPatterns } from "@/lib/patterns";
 import { multiplier } from "@/lib/format";
+import { useT } from "@/components/outlyr/i18n/provider";
 
 export function PatternRadar({
   videos,
@@ -12,6 +13,7 @@ export function PatternRadar({
   videos: VideoAnalysis[];
   onSelectVideo: (video: VideoAnalysis) => void;
 }) {
+  const { t } = useT();
   const clusters = clusterPatterns(videos);
   if (clusters.length === 0) return null;
 
@@ -21,22 +23,22 @@ export function PatternRadar({
         <div>
           <div className="flex items-center gap-2">
             <Radar className="size-4 text-primary" />
-            <h2 className="font-heading text-lg font-bold">Pattern radar</h2>
+            <h2 className="font-heading text-lg font-bold">{t("Pattern radar")}</h2>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Repeated mechanisms are stronger evidence than one lucky upload.
+            {t("Repeated mechanisms are stronger evidence than one lucky upload.")}
           </p>
         </div>
-        <p className="font-mono text-xs text-muted-foreground">{clusters.length} active clusters</p>
+        <p className="font-mono text-xs text-muted-foreground">{t("{count} active clusters", { count: clusters.length })}</p>
       </div>
       <div className="grid gap-px bg-white/8 md:grid-cols-2 xl:grid-cols-3">
         {clusters.map((cluster) => (
           <article key={cluster.label} className="bg-card p-5">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="font-medium capitalize">{cluster.label}</h3>
+                <h3 className="font-medium capitalize">{t(cluster.label)}</h3>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {cluster.count} matching videos · avg {multiplier(cluster.averageMultiplier)}
+                  {t("{count} matching videos · avg {multiplier}", { count: cluster.count, multiplier: multiplier(cluster.averageMultiplier) })}
                 </p>
               </div>
               <span className="font-mono text-lg font-semibold text-primary tabular-nums">

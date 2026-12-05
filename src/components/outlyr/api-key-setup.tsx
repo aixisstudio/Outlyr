@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useT } from "@/components/outlyr/i18n/provider";
 
 type ValidationState = YouTubeKeyDiagnostic & { key: string };
 
@@ -43,6 +44,7 @@ export function ApiKeySetup({
   onApply: () => void;
   applying: boolean;
 }) {
+  const { t } = useT();
   const [serverConfigured, setServerConfigured] = useState<boolean | null>(null);
   const [validating, setValidating] = useState(false);
   const [validation, setValidation] = useState<ValidationState | null>(null);
@@ -95,38 +97,38 @@ export function ApiKeySetup({
           type="password"
           value={apiKey}
           onValueChange={(value) => onApiKeyChange(value)}
-          placeholder="YouTube API key"
-          aria-label="YouTube API key"
+          placeholder={t("YouTube API key")}
+          aria-label={t("YouTube API key")}
           autoComplete="off"
           className="min-w-0 flex-1"
         />
         <div className="flex gap-2">
           <Button variant="secondary" onClick={() => void validateKey()} loading={validating} disabled={!apiKey.trim()}>
-            Validate
+            {t("Validate")}
           </Button>
-          <Button variant="outline" onClick={onApply} loading={applying}>Apply</Button>
+          <Button variant="outline" onClick={onApply} loading={applying}>{t("Apply")}</Button>
         </div>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {serverConfigured === null ? (
-          <Badge variant="outline">checking server key</Badge>
+          <Badge variant="outline">{t("checking server key")}</Badge>
         ) : serverConfigured ? (
-          <Badge variant="success"><ShieldCheck /> server key active</Badge>
+          <Badge variant="success"><ShieldCheck /> {t("server key active")}</Badge>
         ) : (
-          <Badge variant="outline">no server key</Badge>
+          <Badge variant="outline">{t("no server key")}</Badge>
         )}
         {currentValidation && (
           <Badge variant={tone}>
             {currentValidation.ok ? <Check /> : <X />}
-            {currentValidation.title.toLowerCase()}
+            {t(currentValidation.title).toLowerCase()}
           </Badge>
         )}
       </div>
 
       {serverConfigured === true && (
         <p className="mt-3 rounded-lg border border-mint/20 bg-mint/8 px-3 py-2 text-xs leading-5 text-mint">
-          A server-side key is configured and takes priority. Visitors can scan live without exposing or configuring a browser key.
+          {t("A server-side key is configured and takes priority. Visitors can scan live without exposing or configuring a browser key.")}
         </p>
       )}
 
@@ -140,11 +142,11 @@ export function ApiKeySetup({
           )}
           role="status"
         >
-          <p className="font-medium">{currentValidation.message}</p>
-          <p className="mt-1 opacity-86">{currentValidation.hint}</p>
+          <p className="font-medium">{t(currentValidation.message)}</p>
+          <p className="mt-1 opacity-86">{t(currentValidation.hint)}</p>
           {currentValidation.ok && (
             <Button variant="outline" size="sm" className="mt-3" onClick={onApply} loading={applying}>
-              Start live scan
+              {t("Start live scan")}
             </Button>
           )}
         </div>
@@ -152,8 +154,8 @@ export function ApiKeySetup({
 
       <details className="group mt-3 rounded-xl border border-white/8 bg-white/[0.025]">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
-          <span className="inline-flex items-center gap-2"><CircleHelp className="size-3.5 text-primary" /> Guided setup and security</span>
-          <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground/60 group-open:hidden">open</span>
+          <span className="inline-flex items-center gap-2"><CircleHelp className="size-3.5 text-primary" /> {t("Guided setup and security")}</span>
+          <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground/60 group-open:hidden">{t("open")}</span>
         </summary>
         <div className="border-t border-white/8 px-3 py-3">
           <ol className="space-y-2">
@@ -161,15 +163,15 @@ export function ApiKeySetup({
               <li key={step.href} className="flex items-start gap-2.5 text-xs leading-5 text-muted-foreground">
                 <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-primary/12 font-mono text-[10px] text-primary">{index + 1}</span>
                 <a href={step.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline-offset-4 transition-colors hover:text-foreground hover:underline">
-                  {step.label}
+                  {t(step.label)}
                   <ExternalLink className="size-3" />
                 </a>
               </li>
             ))}
           </ol>
           <div className="mt-3 rounded-lg bg-black/20 p-3 text-xs leading-5 text-muted-foreground">
-            <p className="flex items-center gap-1.5 font-medium text-foreground/82"><KeyRound className="size-3.5 text-primary" /> Recommended production setup</p>
-            <p className="mt-1">Set <code className="font-mono text-[11px] text-primary">YOUTUBE_API_KEY</code> in the server environment. Restrict the key to YouTube Data API v3. A browser key remains local to this browser, but a server key is better for a public deployment.</p>
+            <p className="flex items-center gap-1.5 font-medium text-foreground/82"><KeyRound className="size-3.5 text-primary" /> {t("Recommended production setup")}</p>
+            <p className="mt-1">{t("Set YOUTUBE_API_KEY in the server environment. Restrict the key to YouTube Data API v3. A browser key remains local to this browser, but a server key is better for a public deployment.")}</p>
           </div>
         </div>
       </details>

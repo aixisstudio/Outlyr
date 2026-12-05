@@ -35,6 +35,11 @@ import {
 import { ScoreBadge, ConfidenceMeter } from "@/components/outlyr/score-badge";
 import { ScoreBreakdown } from "@/components/outlyr/score-breakdown";
 import { VideoThumbnail } from "@/components/outlyr/video-thumbnail";
+import { useT } from "@/components/outlyr/i18n/provider";
+import { localizeAdaptation, localizeEvidence } from "@/lib/i18n/insights";
+import { findSimilarVideos } from "@/lib/patterns";
+import { buildResearchBrief } from "@/lib/research-brief";
+import { downloadTextFile } from "@/lib/export";
 
 function DetailMetric({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
@@ -85,13 +90,18 @@ export function VideoDetailSheet({
   onOpenChange,
   saved,
   onToggleSave,
+  allVideos = [],
+  onSelectVideo,
 }: {
   video: VideoAnalysis | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   saved: boolean;
   onToggleSave: () => void;
+  allVideos?: VideoAnalysis[];
+  onSelectVideo?: (video: VideoAnalysis) => void;
 }) {
+  const { t } = useT();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -101,6 +111,7 @@ export function VideoDetailSheet({
   }, [copied]);
 
   if (!video) return null;
+  const similarVideos = findSimilarVideos(video, allVideos, 3);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -109,13 +120,13 @@ export function VideoDetailSheet({
           <div className="flex items-center gap-2 pr-8">
             <ScoreBadge score={video.metrics.outlyrScore} />
             <Badge variant={video.baseline.kind === "channel-median" ? "success" : "warning"}>
-              {video.baseline.kind === "channel-median" ? "median baseline" : "estimated baseline"}
+              {video.baseline.kind === "channel-median" ? t("median baseline") : t("estimated baseline")}
             </Badge>
-            <Badge variant="outline">{video.format}</Badge>
+            <Badge variant="outline">{t(video.format)}</Badge>
           </div>
           <SheetTitle className="pt-2 text-2xl leading-tight">{video.title}</SheetTitle>
           <SheetDescription>
-            {video.channel.title} · {compactNumber(video.channel.subscriberCount)} subscribers · {ageLabel(video.metrics.ageDays)}
+            {video.channel.title} · {t("{count} subscribers", { count: compactNumber(video.channel.subscriberCount) })} · {ageLabel(video.metrics.ageDays)}
           </SheetDescription>
         </SheetHeader>
 
@@ -123,10 +134,10 @@ export function VideoDetailSheet({
           <VideoThumbnail video={video} priority />
 
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <DetailMetric label="Multiplier" value={multiplier(video.metrics.multiplier)} detail="vs channel median" />
-            <DetailMetric label="Views" value={compactNumber(video.views)} detail={duration(video.durationSeconds)} />
-            <DetailMetric label="Velocity" value={compactNumber(Math.round(video.metrics.viewsPerHour))} detail="views per hour" />
-            <DetailMetric label="Engagement" value={percent(video.metrics.engagementRate)} detail="likes plus comments" />
+            <DetailMetric label={t("Multiplier")} value={multiplier(video.metrics.multiplier)} detail={t("vs channel median")} />
+            <DetailMetric label={t("Views")} value={compactNumber(video.views)} detail={duration(video.durationSeconds)} />
+            <DetailMetric label={t("Velocity")} value={compactNumber(Math.round(video.metrics.viewsPerHour))} detail={t("views per hour")} />
+            <DetailMetric label={t("Engagement")} value={percent(video.metrics.engagementRate)} detail={t("likes plus comments")} />
           </div>
 
           <section className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
@@ -134,9 +145,9 @@ export function VideoDetailSheet({
               <div>
                 <h3 className="flex items-center gap-2 font-heading font-bold">
                   <Gauge className="size-4 text-primary" />
-                  Outlyr score
+                  {t("Outlyr score")}
                 </h3>
-                <p className="mt-1 text-xs text-muted-foreground">Weighted for copyable evidence, not raw reach.</p>
+                <p className="mt-1 text-xs text-muted-foreground">{t("Weighted for copyable evidence, not raw reach.")}</p>
               </div>
               <ConfidenceMeter value={video.metrics.confidence} />
             </div>
@@ -145,55 +156,79 @@ export function VideoDetailSheet({
 
           <section className="grid gap-3 rounded-2xl border border-white/8 bg-white/[0.03] p-4 sm:grid-cols-3">
             <div>
-              <div className="flex items-center gap-2 text-micro text-muted-foreground"><ShieldCheck className="size-3.5" /> baseline</div>
+              <div className="flex items-center gap-2 text-micro text-muted-foreground"><ShieldCheck className="size-3.5" /> {t("baseline")}</div>
               <p className="mt-2 font-mono font-semibold">{compactNumber(video.baseline.medianViews)}</p>
-              <p className="mt-1 text-xs text-muted-foreground">median views</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("median views")}</p>
             </div>
             <div>
-              <div className="flex items-center gap-2 text-micro text-muted-foreground"><TrendingUp className="size-3.5" /> z score</div>
+              <div className="flex items-center gap-2 text-micro text-muted-foreground"><TrendingUp className="size-3.5" /> {t("z score")}</div>
               <p className="mt-2 font-mono font-semibold">{video.metrics.robustZ === null ? "n/a" : video.metrics.robustZ.toFixed(1)}</p>
-              <p className="mt-1 text-xs text-muted-foreground">robust evidence</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("robust evidence")}</p>
             </div>
             <div>
-              <div className="flex items-center gap-2 text-micro text-muted-foreground"><Users className="size-3.5" /> sample</div>
+              <div className="flex items-center gap-2 text-micro text-muted-foreground"><Users className="size-3.5" /> {t("sample")}</div>
               <p className="mt-2 font-mono font-semibold">{video.baseline.comparableSampleSize}</p>
-              <p className="mt-1 text-xs text-muted-foreground">comparable uploads</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("comparable uploads")}</p>
             </div>
           </section>
 
-          <InsightList title="Why it is breaking out" items={video.evidence} tone="signal" />
-          <InsightList title="Evidence risks" items={video.risks} tone="muted" />
+          <InsightList title={t("Why it is breaking out")} items={video.evidence.map((item) => localizeEvidence(item, video.metrics.multiplier, t))} tone="signal" />
+          <InsightList title={t("Evidence risks")} items={video.risks.map((item) => t(item))} tone="muted" />
 
           <section>
-            <h3 className="text-micro mb-3 text-muted-foreground">Packaging decoder</h3>
+            <h3 className="text-micro mb-3 text-muted-foreground">{t("Packaging decoder")}</h3>
             <div className="flex flex-wrap gap-2">
               {video.titleSignals.length > 0 ? (
-                video.titleSignals.map((signal) => <Badge key={signal} variant="secondary">{signal}</Badge>)
+                video.titleSignals.map((signal) => <Badge key={signal} variant="secondary">{t(signal)}</Badge>)
               ) : (
-                <Badge variant="outline">no dominant title pattern</Badge>
+                <Badge variant="outline">{t("no dominant title pattern")}</Badge>
               )}
-              {video.topics.slice(0, 4).map((topic) => <Badge key={topic} variant="outline">{topic}</Badge>)}
+              {video.topics.slice(0, 4).map((topic) => <Badge key={topic} variant="outline">{t(topic)}</Badge>)}
             </div>
           </section>
 
-          <InsightList title="Copy the mechanism, not the video" items={video.adaptation} tone="mint" />
+          {similarVideos.length > 0 && (
+            <section>
+              <h3 className="text-micro mb-3 text-muted-foreground">{t("Similar breakout references")}</h3>
+              <div className="grid gap-2">
+                {similarVideos.map((match) => (
+                  <button
+                    key={match.video.id}
+                    type="button"
+                    onClick={() => onSelectVideo?.(match.video)}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-white/8 bg-white/[0.03] p-3 text-left transition-colors hover:border-primary/30"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium">{match.video.title}</span>
+                      <span className="mt-1 block text-xs text-muted-foreground">
+                        {t("{count} shared mechanisms", { count: match.sharedSignals.length + match.sharedTopics.length })} · {multiplier(match.video.metrics.multiplier)}
+                      </span>
+                    </span>
+                    <ScoreBadge score={match.video.metrics.outlyrScore} />
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <InsightList title={t("Copy the mechanism, not the video")} items={video.adaptation.map((item) => localizeAdaptation(item, t))} tone="mint" />
 
           <section className="rounded-2xl border border-primary/20 bg-primary/8 p-4">
             <h3 className="flex items-center gap-2 font-heading font-bold text-primary">
               <Eye className="size-4" />
-              Research protocol
+              {t("Research protocol")}
             </h3>
             <ol className="mt-3 space-y-2 text-sm leading-6 text-foreground/86">
-              <li>1. Watch the first 30 seconds and write the visible promise.</li>
-              <li>2. Screenshot the thumbnail before reading the title again.</li>
-              <li>3. Map the payoff, proof and tension in one sentence each.</li>
-              <li>4. Rebuild those mechanics around your own audience and proof assets.</li>
+              <li>{t("1. Watch the first 30 seconds and write the visible promise.")}</li>
+              <li>{t("2. Screenshot the thumbnail before reading the title again.")}</li>
+              <li>{t("3. Map the payoff, proof and tension in one sentence each.")}</li>
+              <li>{t("4. Rebuild those mechanics around your own audience and proof assets.")}</li>
             </ol>
           </section>
 
           <div className="flex flex-wrap gap-2 border-t border-white/8 pt-5">
             <a href={video.url} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "default" })}>
-              Open source
+              {t("Watch source")}
               <ExternalLink />
             </a>
             <Button
@@ -204,16 +239,23 @@ export function VideoDetailSheet({
               }}
             >
               {copied ? <Check className="text-mint" /> : <Copy />}
-              {copied ? "Copied" : "Copy reference"}
+              {copied ? t("Copied") : t("Copy reference")}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => downloadTextFile(`outlyr-brief-${video.id}.md`, buildResearchBrief(video, t), "text/markdown;charset=utf-8")}
+            >
+              <Copy />
+              {t("Export brief")}
             </Button>
             <Button variant="secondary" onClick={onToggleSave}>
               {saved ? <BookmarkCheck className="text-primary" /> : <Bookmark />}
-              {saved ? "Saved" : "Save"}
+              {saved ? t("Saved") : t("Save")}
             </Button>
           </div>
 
           <p className="pb-2 text-xs leading-5 text-muted-foreground">
-            Public metrics only. Outlyr estimates relative performance and does not access private retention, click through rate or revenue data. Video ID {video.id}. Baseline updated {wholeNumber(video.baseline.medianViews)} median views.
+            {t("Public metrics only. Outlyr estimates relative performance and does not access private retention, click through rate or revenue data. Video ID {id}. Baseline updated {median} median views.", { id: video.id, median: wholeNumber(video.baseline.medianViews) })}
           </p>
         </SheetPanel>
       </SheetPopup>

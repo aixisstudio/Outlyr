@@ -17,6 +17,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScoreBadge } from "@/components/outlyr/score-badge";
 import { VideoThumbnail } from "@/components/outlyr/video-thumbnail";
+import { useT } from "@/components/outlyr/i18n/provider";
+import { localizeEvidence } from "@/lib/i18n/insights";
 
 function Metric({
   icon: Icon,
@@ -55,6 +57,7 @@ export function VideoCard({
   onToggleSave: () => void;
   priority?: boolean;
 }) {
+  const { t } = useT();
   return (
     <article
       className={cn(
@@ -64,7 +67,7 @@ export function VideoCard({
     >
       <button
         type="button"
-        aria-label={`Analyze ${video.title}`}
+        aria-label={t("Analyze {title}", { title: video.title })}
         onClick={onSelect}
         className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
@@ -82,39 +85,39 @@ export function VideoCard({
         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <span className="max-w-44 truncate font-medium text-foreground/78">{video.channel.title}</span>
           <span aria-hidden>·</span>
-          <span>{compactNumber(video.channel.subscriberCount)} subs</span>
+          <span>{t("{count} subs", { count: compactNumber(video.channel.subscriberCount) })}</span>
           <span aria-hidden>·</span>
           <span>{ageLabel(video.metrics.ageDays)}</span>
         </div>
 
         <div className="mt-4 grid grid-cols-4 gap-2">
-          <Metric icon={Flame} label="Multi" value={multiplier(video.metrics.multiplier)} tone="signal" />
-          <Metric icon={Eye} label="Views" value={compactNumber(video.views)} />
-          <Metric icon={Clock} label="VPH" value={compactNumber(Math.round(video.metrics.viewsPerHour))} />
-          <Metric icon={Users} label="Engage" value={percent(video.metrics.engagementRate)} tone="mint" />
+          <Metric icon={Flame} label={t("Multi")} value={multiplier(video.metrics.multiplier)} tone="signal" />
+          <Metric icon={Eye} label={t("Views")} value={compactNumber(video.views)} />
+          <Metric icon={Clock} label={t("VPH")} value={compactNumber(Math.round(video.metrics.viewsPerHour))} />
+          <Metric icon={Users} label={t("Engage")} value={percent(video.metrics.engagementRate)} tone="mint" />
         </div>
 
         <div className="mt-3 flex min-h-6 flex-wrap gap-1.5">
           {video.evidence.slice(0, 2).map((item) => (
             <Badge key={item} variant="secondary" size="sm" className="max-w-full truncate font-normal">
-              {item}
+              {localizeEvidence(item, video.metrics.multiplier, t)}
             </Badge>
           ))}
           {video.baseline.kind === "subscriber-proxy" && (
-            <Badge variant="warning" size="sm">estimated</Badge>
+            <Badge variant="warning" size="sm">{t("estimated")}</Badge>
           )}
         </div>
 
         <div className="mt-4 flex items-center justify-between border-t border-white/8 pt-3">
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
             <ChartNoAxesColumn className="size-3.5" />
-            Decode packaging
+            {t("Decode packaging")}
           </span>
           <div className="relative z-20 flex items-center gap-1">
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={saved ? "Remove from watchlist" : "Save to watchlist"}
+              aria-label={saved ? t("Remove from watchlist") : t("Save to watchlist")}
               onClick={(event) => {
                 event.stopPropagation();
                 onToggleSave();
@@ -126,7 +129,7 @@ export function VideoCard({
               href={video.url}
               target="_blank"
               rel="noreferrer"
-              aria-label="Open on YouTube"
+              aria-label={t("Open on YouTube")}
               className="inline-flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-white/6 hover:text-foreground"
               onClick={(event) => event.stopPropagation()}
             >

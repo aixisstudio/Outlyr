@@ -1,16 +1,26 @@
+let activeLocale = "en";
+
+export function setFormatLocale(locale: string): void {
+  activeLocale = locale;
+}
+
 export function compactNumber(value: number): string {
-  return new Intl.NumberFormat("en", {
+  return new Intl.NumberFormat(activeLocale, {
     notation: "compact",
     maximumFractionDigits: value >= 100_000 ? 0 : 1,
   }).format(value);
 }
 
 export function wholeNumber(value: number): string {
-  return new Intl.NumberFormat("en", { maximumFractionDigits: 0 }).format(value);
+  return new Intl.NumberFormat(activeLocale, { maximumFractionDigits: 0 }).format(value);
 }
 
 export function percent(value: number, digits = 1): string {
-  return `${value.toFixed(digits)}%`;
+  return new Intl.NumberFormat(activeLocale, {
+    style: "percent",
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value / 100);
 }
 
 export function multiplier(value: number): string {
@@ -27,11 +37,11 @@ export function duration(seconds: number): string {
 }
 
 export function ageLabel(days: number): string {
-  if (days < 1) return "today";
-  if (days < 2) return "1 day ago";
-  if (days < 30) return `${Math.round(days)} days ago`;
-  if (days < 365) return `${Math.round(days / 30)} months ago`;
-  return `${(days / 365).toFixed(1)} years ago`;
+  const formatter = new Intl.RelativeTimeFormat(activeLocale, { numeric: "auto" });
+  if (days < 1) return formatter.format(0, "day");
+  if (days < 30) return formatter.format(-Math.round(days), "day");
+  if (days < 365) return formatter.format(-Math.round(days / 30), "month");
+  return formatter.format(-Number((days / 365).toFixed(1)), "year");
 }
 
 export function csvEscape(value: unknown): string {

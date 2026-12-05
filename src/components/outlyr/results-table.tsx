@@ -13,6 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ScoreBadge } from "@/components/outlyr/score-badge";
+import { useT } from "@/components/outlyr/i18n/provider";
 
 export function ResultsTable({
   videos,
@@ -23,21 +24,22 @@ export function ResultsTable({
   selectedId?: string;
   onSelect: (video: VideoAnalysis) => void;
 }) {
+  const { t } = useT();
   return (
     <div className="panel-line overflow-hidden rounded-2xl border bg-card/82">
       <Table>
         <TableHeader>
           <TableRow className="border-white/8">
-            <TableHead className="pl-4">Video</TableHead>
-            <TableHead>Score</TableHead>
-            <TableHead>Multiplier</TableHead>
-            <TableHead>Views</TableHead>
-            <TableHead>VPH</TableHead>
-            <TableHead>Engagement</TableHead>
-            <TableHead>Channel</TableHead>
-            <TableHead>Format</TableHead>
-            <TableHead>Age</TableHead>
-            <TableHead className="pr-4 text-right">Open</TableHead>
+            <TableHead className="pl-4">{t("Video")}</TableHead>
+            <TableHead>{t("Score")}</TableHead>
+            <TableHead>{t("Multiplier")}</TableHead>
+            <TableHead>{t("Views")}</TableHead>
+            <TableHead>{t("VPH")}</TableHead>
+            <TableHead>{t("Engagement")}</TableHead>
+            <TableHead>{t("Channel")}</TableHead>
+            <TableHead>{t("Format")}</TableHead>
+            <TableHead>{t("Age")}</TableHead>
+            <TableHead className="pr-4 text-right">{t("Open")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -63,16 +65,16 @@ export function ResultsTable({
               <TableCell className="font-mono">{percent(video.metrics.engagementRate)}</TableCell>
               <TableCell className="max-w-40">
                 <div className="truncate">{video.channel.title}</div>
-                <div className="mt-1 text-xs text-muted-foreground">{compactNumber(video.channel.subscriberCount)} subs</div>
+                <div className="mt-1 text-xs text-muted-foreground">{t("{count} subs", { count: compactNumber(video.channel.subscriberCount) })}</div>
               </TableCell>
-              <TableCell className="uppercase text-xs text-muted-foreground">{video.format}</TableCell>
+              <TableCell className="uppercase text-xs text-muted-foreground">{t(video.format)}</TableCell>
               <TableCell className="text-muted-foreground">{ageLabel(video.metrics.ageDays)}</TableCell>
               <TableCell className="pr-4 text-right">
                 <a
                   href={video.url}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`Open ${video.title} on YouTube`}
+                  aria-label={t("Open {title} on YouTube", { title: video.title })}
                   className="inline-flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-white/6 hover:text-foreground"
                   onClick={(event) => event.stopPropagation()}
                 >

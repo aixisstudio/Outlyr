@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   Bookmark,
+  BookOpen,
   ChartNoAxesColumn,
   Download,
   Flame,
@@ -37,10 +38,13 @@ import { FilterPanel } from "@/components/outlyr/filter-panel";
 import { OutlyrLogo } from "@/components/outlyr/logo";
 import { MetricCard } from "@/components/outlyr/metric-card";
 import { PatternRadar } from "@/components/outlyr/pattern-radar";
+import { OpportunityMatrix } from "@/components/outlyr/opportunity-matrix";
 import { ResultsTable } from "@/components/outlyr/results-table";
 import { VideoCard } from "@/components/outlyr/video-card";
 import { VideoDetailSheet } from "@/components/outlyr/video-detail-sheet";
 import { ApiKeySetup } from "@/components/outlyr/api-key-setup";
+import { LanguageSwitcher } from "@/components/outlyr/language-switcher";
+import { useT } from "@/components/outlyr/i18n/provider";
 
 const quickNiches = [
   "creator systems",
@@ -79,20 +83,21 @@ function scanSignature(filters: SearchFilters): string {
   });
 }
 
-function sortLabel(sort: SearchFilters["sort"]): string {
+function sortLabel(sort: SearchFilters["sort"], t: (key: string) => string): string {
   const labels: Record<SearchFilters["sort"], string> = {
-    outlyrScore: "Outlyr score",
-    multiplier: "Multiplier",
-    viewsPerHour: "Velocity",
-    engagementRate: "Engagement",
-    views: "Views",
-    publishedAt: "Recency",
-    confidence: "Confidence",
+    outlyrScore: t("Outlyr score"),
+    multiplier: t("Multiplier"),
+    viewsPerHour: t("Velocity"),
+    engagementRate: t("Engagement"),
+    views: t("Views"),
+    publishedAt: t("Recency"),
+    confidence: t("Confidence"),
   };
   return labels[sort];
 }
 
 export function OutlyrApp() {
+  const { t } = useT();
   const [filters, setFilters] = useState<SearchFilters>(DEFAULT_FILTERS);
   const [queryInput, setQueryInput] = useState(DEFAULT_FILTERS.query);
   const [response, setResponse] = useState<SearchResponse | null>(null);
@@ -200,15 +205,17 @@ export function OutlyrApp() {
       <div className="outlyr-grid pointer-events-none fixed inset-x-0 top-0 h-96" />
       <header className="sticky top-0 z-40 border-b border-white/8 bg-background/78 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-4 sm:px-6">
-          <Link href="/" aria-label="Outlyr home"><OutlyrLogo /></Link>
+          <Link href="/" aria-label={t("Outlyr home")}><OutlyrLogo /></Link>
           <nav className="flex items-center gap-2">
             <Badge variant={mode === "live" ? "success" : "warning"} className="hidden sm:inline-flex">
-              {mode === "live" ? "live api" : "demo mode"}
+              {mode === "live" ? t("live api") : t("demo mode")}
             </Badge>
-            <Link href="/methodology" className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground">
-              Methodology
+            <LanguageSwitcher />
+            <Link href="/methodology" aria-label={t("Methodology")} className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground sm:px-3">
+              <BookOpen className="size-4 sm:hidden" />
+              <span className="hidden sm:inline">{t("Methodology")}</span>
             </Link>
-            <a href="https://github.com/aixisstudio/Outlyr" target="_blank" rel="noreferrer" className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground">
+            <a href="https://github.com/aixisstudio/Outlyr" target="_blank" rel="noreferrer" className="hidden rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground md:inline-flex">
               GitHub
             </a>
           </nav>
@@ -220,15 +227,15 @@ export function OutlyrApp() {
           <div className="grid gap-6 p-5 lg:grid-cols-[1fr_360px] lg:p-7">
             <div>
               <div className="mb-4 flex flex-wrap items-center gap-2">
-                <Badge variant="secondary" className="border border-primary/20 bg-primary/10 text-primary">channel relative research</Badge>
-                <Badge variant="outline">Shorts + long form</Badge>
-                <Badge variant="outline">confidence aware</Badge>
+                <Badge variant="secondary" className="border border-primary/20 bg-primary/10 text-primary">{t("channel relative research")}</Badge>
+                <Badge variant="outline">{t("Shorts + long form")}</Badge>
+                <Badge variant="outline">{t("confidence aware")}</Badge>
               </div>
               <h1 className="max-w-4xl font-heading text-4xl font-bold tracking-[-0.04em] sm:text-5xl">
-                Find videos that beat their channel, not just videos that look big.
+                {t("Find videos that beat their channel, not just videos that look big.")}
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-                Outlyr ranks public YouTube videos by relative lift, momentum, engagement and statistical evidence so you can copy the mechanism behind a breakout, never the video itself.
+                {t("Outlyr ranks public YouTube videos by relative lift, momentum, engagement and statistical evidence so you can copy the mechanism behind a breakout, never the video itself.")}
               </p>
               <form onSubmit={submitSearch} className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <div className="relative flex-1">
@@ -236,13 +243,13 @@ export function OutlyrApp() {
                   <Input
                     value={queryInput}
                     onValueChange={(value) => setQueryInput(value)}
-                    placeholder="Search a niche, topic, format or promise"
+                    placeholder={t("Search a niche, topic, format or promise")}
                     className="h-12 pl-9 text-base sm:h-11"
-                    aria-label="Search niche"
+                    aria-label={t("Search niche")}
                   />
                 </div>
                 <Button type="submit" size="xl" loading={loading} className="min-w-36">
-                  Scan outliers
+                  {t("Scan outliers")}
                 </Button>
               </form>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -258,7 +265,7 @@ export function OutlyrApp() {
                     }}
                     className="rounded-full border border-white/8 bg-white/[0.035] px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/35 hover:text-foreground"
                   >
-                    {niche}
+                    {t(niche)}
                   </button>
                 ))}
               </div>
@@ -267,13 +274,13 @@ export function OutlyrApp() {
             <div className="rounded-2xl border border-white/8 bg-black/18 p-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="flex items-center gap-2 font-heading font-bold"><KeyRound className="size-4 text-primary" /> Data source</h2>
-                  <p className="mt-1 text-xs leading-5 text-muted-foreground">Use a server key for public deployments, or validate a browser key for personal live scans.</p>
+                  <h2 className="flex items-center gap-2 font-heading font-bold"><KeyRound className="size-4 text-primary" /> {t("Data source")}</h2>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">{t("Use a server key for public deployments, or validate a browser key for personal live scans.")}</p>
                 </div>
                 <Tabs value={filters.scanDepth} onValueChange={(value) => updateFilters({ scanDepth: value as SearchFilters["scanDepth"] })}>
                   <TabsList>
-                    <TabsTab value="fast">Fast</TabsTab>
-                    <TabsTab value="deep">Deep</TabsTab>
+                    <TabsTab value="fast">{t("Fast")}</TabsTab>
+                    <TabsTab value="deep">{t("Deep")}</TabsTab>
                   </TabsList>
                 </Tabs>
               </div>
@@ -284,12 +291,12 @@ export function OutlyrApp() {
                 applying={loading}
               />
               <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl bg-white/[0.035] p-3"><p className="font-mono text-lg font-semibold">{response?.meta.scannedVideos ?? 0}</p><p className="text-micro mt-1 text-muted-foreground">scanned</p></div>
-                <div className="rounded-xl bg-white/[0.035] p-3"><p className="font-mono text-lg font-semibold">{response?.meta.exactBaselines ?? 0}</p><p className="text-micro mt-1 text-muted-foreground">exact</p></div>
-                <div className="rounded-xl bg-white/[0.035] p-3"><p className="font-mono text-lg font-semibold">{response?.meta.quota.estimatedUnits ?? 0}</p><p className="text-micro mt-1 text-muted-foreground">quota est.</p></div>
+                <div className="rounded-xl bg-white/[0.035] p-3"><p className="font-mono text-lg font-semibold">{response?.meta.scannedVideos ?? 0}</p><p className="text-micro mt-1 text-muted-foreground">{t("scanned")}</p></div>
+                <div className="rounded-xl bg-white/[0.035] p-3"><p className="font-mono text-lg font-semibold">{response?.meta.exactBaselines ?? 0}</p><p className="text-micro mt-1 text-muted-foreground">{t("exact")}</p></div>
+                <div className="rounded-xl bg-white/[0.035] p-3"><p className="font-mono text-lg font-semibold">{response?.meta.quota.estimatedUnits ?? 0}</p><p className="text-micro mt-1 text-muted-foreground">{t("quota est.")}</p></div>
               </div>
               {response?.meta.warnings.map((warning) => (
-                <p key={warning} className="mt-3 rounded-lg border border-amber-300/20 bg-amber-300/8 px-3 py-2 text-xs leading-5 text-amber-200">{warning}</p>
+                <p key={warning} className="mt-3 rounded-lg border border-amber-300/20 bg-amber-300/8 px-3 py-2 text-xs leading-5 text-amber-200">{t(warning)}</p>
               ))}
             </div>
           </div>
@@ -297,19 +304,19 @@ export function OutlyrApp() {
 
         {scanDirty && (
           <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-primary/25 bg-primary/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-primary">Scan settings changed. Run a new scan when you are ready, evidence filters already update instantly.</p>
-            <Button size="sm" onClick={() => void runSearch(filters)} loading={loading}>Refresh scan</Button>
+            <p className="text-sm text-primary">{t("Scan settings changed. Run a new scan when you are ready, evidence filters already update instantly.")}</p>
+            <Button size="sm" onClick={() => void runSearch(filters)} loading={loading}>{t("Refresh scan")}</Button>
           </div>
         )}
         {error && (
-          <div className="mb-5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-red-200">{error}. Demo data remains available if you remove the key.</div>
+          <div className="mb-5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-red-200">{error}. {t("Demo data remains available if you remove the key.")}</div>
         )}
 
         <section className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <MetricCard label="Outliers in view" value={compactNumber(summary.count)} detail="after every active filter" icon={Flame} tone="signal" />
-          <MetricCard label="Median lift" value={multiplier(summary.medianMultiplier)} detail="channel baseline multiple" icon={ChartNoAxesColumn} />
-          <MetricCard label="Peak velocity" value={`${compactNumber(Math.round(summary.topVelocity))}/h`} detail="fastest current result" icon={Zap} tone="mint" />
-          <MetricCard label="Mean confidence" value={`${Math.round(summary.meanConfidence)}%`} detail="baseline evidence quality" icon={ShieldCheck} />
+          <MetricCard label={t("Outliers in view")} value={compactNumber(summary.count)} detail={t("after every active filter")} icon={Flame} tone="signal" />
+          <MetricCard label={t("Median lift")} value={multiplier(summary.medianMultiplier)} detail={t("channel baseline multiple")} icon={ChartNoAxesColumn} />
+          <MetricCard label={t("Peak velocity")} value={`${compactNumber(Math.round(summary.topVelocity))}/h`} detail={t("fastest current result")} icon={Zap} tone="mint" />
+          <MetricCard label={t("Mean confidence")} value={`${Math.round(summary.meanConfidence)}%`} detail={t("baseline evidence quality")} icon={ShieldCheck} />
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
@@ -317,39 +324,39 @@ export function OutlyrApp() {
             <FilterPanel filters={filters} onChange={updateFilters} resultCount={videos.length} />
           </div>
           <details className="rounded-2xl border bg-card/82 lg:hidden">
-            <summary className="flex cursor-pointer items-center gap-2 px-4 py-3 font-medium"><ListFilter className="size-4" /> Filters, {videos.length} in view</summary>
+            <summary className="flex cursor-pointer items-center gap-2 px-4 py-3 font-medium"><ListFilter className="size-4" /> {t("Filters")}, {t("{count} videos in view", { count: videos.length })}</summary>
             <FilterPanel filters={filters} onChange={updateFilters} resultCount={videos.length} />
           </details>
 
           <section className="min-w-0 space-y-6">
             <div className="panel-line flex flex-col gap-4 rounded-2xl border bg-card/82 p-4 xl:flex-row xl:items-center xl:justify-between">
               <div>
-                <h2 className="font-heading text-xl font-bold">Breakout board</h2>
+                <h2 className="font-heading text-xl font-bold">{t("Breakout board")}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {loading ? "Scanning evidence" : `${videos.length} ranked videos`} · {mode === "live" ? "YouTube Data API" : "synthetic demo set"}
-                  {response?.meta.cacheHit ? " · cache hit" : ""}
+                  {loading ? t("Scanning evidence") : t("{count} ranked videos", { count: videos.length })} · {mode === "live" ? t("YouTube Data API") : t("synthetic demo set")}
+                  {response?.meta.cacheHit ? ` · ${t("cache hit")}` : ""}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Button variant={savedOnly ? "secondary" : "outline"} size="sm" onClick={() => setSavedOnly((value) => !value)}>
-                  <Bookmark /> {savedOnly ? "Saved only" : `Saved ${watchlist.length}`}
+                  <Bookmark /> {savedOnly ? t("Saved only") : t("Saved {count}", { count: watchlist.length })}
                 </Button>
                 <Select value={filters.sort} onValueChange={(value) => updateFilters({ sort: value as SearchFilters["sort"] })}>
-                  <SelectTrigger className="w-40" aria-label="Sort results"><SelectValue>{sortLabel(filters.sort)}</SelectValue></SelectTrigger>
+                  <SelectTrigger className="w-40" aria-label={t("Sort results")}><SelectValue>{sortLabel(filters.sort, t)}</SelectValue></SelectTrigger>
                   <SelectPopup>
                     {(["outlyrScore", "multiplier", "viewsPerHour", "engagementRate", "views", "publishedAt", "confidence"] as const).map((value) => (
-                      <SelectItem key={value} value={value}>{sortLabel(value)}</SelectItem>
+                      <SelectItem key={value} value={value}>{sortLabel(value, t)}</SelectItem>
                     ))}
                   </SelectPopup>
                 </Select>
                 <Tabs value={view} onValueChange={(value) => setView(value as "grid" | "table")}>
                   <TabsList>
-                    <TabsTab value="grid" aria-label="Grid view"><LayoutGrid className="size-4" /></TabsTab>
-                    <TabsTab value="table" aria-label="Table view"><TableProperties className="size-4" /></TabsTab>
+                    <TabsTab value="grid" aria-label={t("Grid view")}><LayoutGrid className="size-4" /></TabsTab>
+                    <TabsTab value="table" aria-label={t("Table view")}><TableProperties className="size-4" /></TabsTab>
                   </TabsList>
                 </Tabs>
-                <Button variant="outline" size="sm" onClick={exportCsv} disabled={videos.length === 0}><Download /> CSV</Button>
-                <Button variant="ghost" size="sm" onClick={exportJson} disabled={videos.length === 0}>JSON</Button>
+                <Button variant="outline" size="sm" onClick={exportCsv} disabled={videos.length === 0}><Download /> {t("CSV")}</Button>
+                <Button variant="ghost" size="sm" onClick={exportJson} disabled={videos.length === 0}>{t("JSON")}</Button>
               </div>
             </div>
 
@@ -384,6 +391,7 @@ export function OutlyrApp() {
               <ResultsTable videos={videos} selectedId={selectedVideo?.id} onSelect={openVideo} />
             )}
 
+            {!loading && videos.length >= 4 && <OpportunityMatrix videos={videos} onSelectVideo={openVideo} />}
             {!loading && videos.length >= 4 && <PatternRadar videos={videos} onSelectVideo={openVideo} />}
           </section>
         </div>
@@ -395,6 +403,8 @@ export function OutlyrApp() {
         onOpenChange={setSheetOpen}
         saved={selectedVideo ? watchlist.includes(selectedVideo.id) : false}
         onToggleSave={() => selectedVideo && toggleSaved(selectedVideo.id)}
+        allVideos={response?.items ?? []}
+        onSelectVideo={openVideo}
       />
     </div>
   );

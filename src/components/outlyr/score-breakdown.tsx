@@ -1,5 +1,6 @@
 import type { VideoAnalysis } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/outlyr/i18n/provider";
 
 const labels = [
   ["multiplier", "Channel lift", "45%"],
@@ -10,6 +11,7 @@ const labels = [
 ] as const;
 
 export function ScoreBreakdown({ video }: { video: VideoAnalysis }) {
+  const { t } = useT();
   return (
     <div className="space-y-3">
       {labels.map(([key, label, weight]) => {
@@ -18,7 +20,7 @@ export function ScoreBreakdown({ video }: { video: VideoAnalysis }) {
           <div key={key}>
             <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
               <span className="text-muted-foreground">
-                {label} <span className="text-muted-foreground/60">· {weight}</span>
+                {t(label)} <span className="text-muted-foreground/60">· {weight}</span>
               </span>
               <span className="font-mono font-medium tabular-nums">{Math.round(value)}</span>
             </div>

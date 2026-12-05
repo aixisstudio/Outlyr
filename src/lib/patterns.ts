@@ -111,3 +111,39 @@ export function clusterPatterns(videos: VideoAnalysis[]): PatternCluster[] {
     .sort((a, b) => b.averageScore - a.averageScore)
     .slice(0, 6);
 }
+
+export interface SimilarVideoMatch {
+  video: VideoAnalysis;
+  score: number;
+  sharedSignals: string[];
+  sharedTopics: string[];
+}
+
+export function findSimilarVideos(
+  target: VideoAnalysis,
+  candidates: VideoAnalysis[],
+  limit = 3,
+): SimilarVideoMatch[] {
+  return candidates
+    .filter((candidate) => candidate.id !== target.id)
+    .map((candidate) => {
+      const sharedSignals = candidate.titleSignals.filter((signal) => target.titleSignals.includes(signal));
+      const sharedTopics = candidate.topics.filter((topic) => target.topics.includes(topic));
+      const sameFormat = candidate.format === target.format ? 1 : 0;
+      const channelScaleSimilarity = Math.max(
+        0,
+        1 - Math.abs(Math.log10(Math.max(1, candidate.channel.subscriberCount) / Math.max(1, target.channel.subscriberCount))) / 2,
+      );
+      const evidenceWeight = Math.min(2, candidate.metrics.outlyrScore / 50);
+      const score =
+        sharedSignals.length * 3 +
+        sharedTopics.length * 2.5 +
+        sameFormat +
+        channelScaleSimilarity +
+        evidenceWeight;
+      return { video: candidate, score, sharedSignals, sharedTopics };
+    })
+    .filter((match) => match.sharedTopics.length > 0 && match.sharedSignals.length + match.sharedTopics.length >= 2)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);
+}
