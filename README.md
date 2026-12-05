@@ -56,14 +56,18 @@ npm run dev
 
 Open `http://localhost:3000`. Demo mode starts immediately.
 
-For live data, either paste a YouTube Data API v3 key into the interface or configure a server key:
+For live data, use either the guided key setup in the interface or configure a server key:
 
 ```bash
 cp .env.example .env.local
 # add YOUTUBE_API_KEY
 ```
 
-Browser keys are sent only to the local application API route and are persisted in local storage. A server-side `YOUTUBE_API_KEY` takes precedence over a browser key.
+Browser keys are sent only to the local application API route and are persisted in local storage. A server-side `YOUTUBE_API_KEY` takes precedence over a browser key and is the recommended production setup because visitors do not need to configure anything.
+
+The integrated setup assistant links to the correct Google Cloud steps, validates a pasted key with a lightweight `videos.list` call and distinguishes the common failure modes: incomplete format, rejected key, API not enabled, application restriction, exhausted quota and network failure.
+
+For a public deployment, configure `YOUTUBE_API_KEY` in the hosting environment, restrict the key to YouTube Data API v3 and use application restrictions appropriate for the server. Never commit the key to the repository.
 
 ## Verification
 

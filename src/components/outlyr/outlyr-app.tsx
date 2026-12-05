@@ -40,6 +40,7 @@ import { PatternRadar } from "@/components/outlyr/pattern-radar";
 import { ResultsTable } from "@/components/outlyr/results-table";
 import { VideoCard } from "@/components/outlyr/video-card";
 import { VideoDetailSheet } from "@/components/outlyr/video-detail-sheet";
+import { ApiKeySetup } from "@/components/outlyr/api-key-setup";
 
 const quickNiches = [
   "creator systems",
@@ -234,7 +235,7 @@ export function OutlyrApp() {
                   <Search className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     value={queryInput}
-                    onChange={(event) => setQueryInput(event.target.value)}
+                    onValueChange={(value) => setQueryInput(value)}
                     placeholder="Search a niche, topic, format or promise"
                     className="h-12 pl-9 text-base sm:h-11"
                     aria-label="Search niche"
@@ -267,7 +268,7 @@ export function OutlyrApp() {
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h2 className="flex items-center gap-2 font-heading font-bold"><KeyRound className="size-4 text-primary" /> Data source</h2>
-                  <p className="mt-1 text-xs leading-5 text-muted-foreground">Paste a YouTube Data API v3 key for live scans. It stays in this browser.</p>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">Use a server key for public deployments, or validate a browser key for personal live scans.</p>
                 </div>
                 <Tabs value={filters.scanDepth} onValueChange={(value) => updateFilters({ scanDepth: value as SearchFilters["scanDepth"] })}>
                   <TabsList>
@@ -276,17 +277,12 @@ export function OutlyrApp() {
                   </TabsList>
                 </Tabs>
               </div>
-              <div className="mt-4 flex gap-2">
-                <Input
-                  type="password"
-                  value={apiKey}
-                  onChange={(event) => setApiKey(event.target.value)}
-                  placeholder="YouTube API key"
-                  aria-label="YouTube API key"
-                  autoComplete="off"
-                />
-                <Button variant="outline" onClick={() => void runSearch(filters)} disabled={loading}>Apply</Button>
-              </div>
+              <ApiKeySetup
+                apiKey={apiKey}
+                onApiKeyChange={setApiKey}
+                onApply={() => void runSearch(filters)}
+                applying={loading}
+              />
               <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-xl bg-white/[0.035] p-3"><p className="font-mono text-lg font-semibold">{response?.meta.scannedVideos ?? 0}</p><p className="text-micro mt-1 text-muted-foreground">scanned</p></div>
                 <div className="rounded-xl bg-white/[0.035] p-3"><p className="font-mono text-lg font-semibold">{response?.meta.exactBaselines ?? 0}</p><p className="text-micro mt-1 text-muted-foreground">exact</p></div>
