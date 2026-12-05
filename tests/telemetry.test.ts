@@ -38,6 +38,19 @@ describe("telemetry validation", () => {
   });
 });
 
+describe("campaign attribution", () => {
+  it("keeps only explicit UTM campaign parameters", async () => {
+    const { campaignMetadataFromSearch } = await import("@/lib/telemetry/client");
+    expect(campaignMetadataFromSearch("?utm_source=reddit&utm_medium=social&utm_campaign=outlyr_launch&utm_content=sideproject&q=sensitive")).toEqual({
+      utm_source: "reddit",
+      utm_medium: "social",
+      utm_campaign: "outlyr_launch",
+      utm_content: "sideproject",
+    });
+    expect(campaignMetadataFromSearch("?q=sensitive")).toEqual({});
+  });
+});
+
 describe("production telemetry configuration", () => {
   beforeEach(() => resetTelemetryMemory());
 
