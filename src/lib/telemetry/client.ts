@@ -51,6 +51,16 @@ export function resetTelemetryIdentity(): void {
   }
 }
 
+export function campaignMetadataFromSearch(search: string): Record<string, string> {
+  const params = new URLSearchParams(search);
+  const output: Record<string, string> = {};
+  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const) {
+    const value = params.get(key)?.trim();
+    if (value) output[key] = value.slice(0, 120);
+  }
+  return output;
+}
+
 export function trackTelemetry(
   event: TelemetryEventName,
   metadata: Record<string, string | number | boolean> = {},
@@ -63,6 +73,7 @@ export function trackTelemetry(
     visitorId: telemetryVisitorId(),
     metadata: {
       viewport: window.innerWidth < 768 ? "mobile" : "desktop",
+      ...campaignMetadataFromSearch(window.location.search),
       ...metadata,
     },
   });
